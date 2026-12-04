@@ -789,6 +789,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1778496701}
+    - targetCorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1778496702}
     - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2113330541}
@@ -972,6 +975,19 @@ MonoBehaviour:
   _damageFloaterPrefab: {fileID: 4148911141234613638, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
   _offsetX: 0.3
   _offsetY: 0.15
+--- !u!114 &1778496702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1778496693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4bcb22e62713e8498e7a1e9cad980f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectFeedback
+  _effectPrefab: {fileID: 8680598818964007281, guid: 8a898e6b26513c1b213495ea704fd8b4, type: 3}
 --- !u!1001 &1807531854
 PrefabInstance:
   m_ObjectHideFlags: 0
