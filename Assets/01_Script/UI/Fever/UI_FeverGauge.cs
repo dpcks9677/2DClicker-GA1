@@ -7,6 +7,9 @@ public class UI_FeverGauge : MonoBehaviour
 {
     [SerializeField] private Image _fillImage;
     [SerializeField] private TextMeshProUGUI _percentText;
+    [SerializeField] private Sprite _normalFillSprite;
+    [SerializeField] private Sprite _feverFillSprite;
+    [SerializeField] private GameObject _banner;
 
     private void Start()
     {
@@ -36,5 +39,11 @@ public class UI_FeverGauge : MonoBehaviour
 
         // 퍼센트 글자를 넣는다.
         _percentText.text = fever.PercentText;
+
+        // 피버 중인지에 맞춰 게이지 그림을 바꾼다.
+        _fillImage.sprite = fever.IsActive ? _feverFillSprite : _normalFillSprite;
+
+        // 배너는 피버 중에만 켠다.
+        _banner.SetActive(fever.IsActive);
     }
 }

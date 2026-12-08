@@ -9,7 +9,13 @@ public class Fever : IReadOnlyFever
 
     public float GaugeRatio => (float)ChargedCount / _spec.RequiredClicks;
 
-    public string PercentText => $"{ChargedCount * 100 / _spec.RequiredClicks}%";
+    public string PercentText => IsActive ? "MAX!" : $"{ChargedCount * 100 / _spec.RequiredClicks}%";
+
+    public bool IsActive { get; private set; }
+
+    public double RemainingSeconds { get; private set; }
+
+    public double DamageMultiplier => IsActive ? _spec.DamageMultiplier : 1;
 
     public Fever(FeverSpec spec)
     {
@@ -27,8 +33,22 @@ public class Fever : IReadOnlyFever
 
     public bool TryCharge()
     {
+        // 피버 중에는 채우지 않는다.
+        if (IsActive)
+        {
+            return false;
+        }
+
         // 모은 클릭 수를 하나 올린다.
         ChargedCount++;
+
+        // 필요 클릭에 닿으면 바로 피버를 시작한다.
+        if (ChargedCount >= _spec.RequiredClicks)
+        {
+            IsActive = true;
+            RemainingSeconds = _spec.DurationSeconds;
+        }
+
         return true;
     }
 

@@ -16,8 +16,19 @@ public class FeverTests
 
     private static Fever CreateChargedFever(int count)
     {
-        // 새 피버를 만들어 정한 횟수만큼 충전한다.
-        Fever fever = CreateFever();
+        // 기본 기획 값의 피버를 정한 횟수만큼 충전한다.
+        return Charge(CreateFever(), count);
+    }
+
+    private static Fever CreateChargedFever(FeverSpec spec, int count)
+    {
+        // 받은 기획 값의 피버를 정한 횟수만큼 충전한다.
+        return Charge(new Fever(spec), count);
+    }
+
+    private static Fever Charge(Fever fever, int count)
+    {
+        // 정한 횟수만큼 충전한다.
         for (int i = 0; i < count; i++)
         {
             fever.TryCharge();
@@ -255,5 +266,171 @@ public class FeverTests
 
         // 실행과 확인: 만들면 범위 예외가 나야 한다.
         Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void TryCharge_29번_충전한_뒤_한_번_더_충전하면_true를_돌려준다()
+    {
+        // 준비: 29번 충전한다.
+        Fever fever = CreateChargedFever(29);
+
+        // 실행: 한 번 더 충전한다.
+        bool result = fever.TryCharge();
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void IsActive_30번_충전하면_true다()
+    {
+        // 준비와 실행: 새 피버를 30번 충전한다.
+        Fever fever = CreateChargedFever(30);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    [Test]
+    public void DamageMultiplier_30번_충전하면_2다()
+    {
+        // 준비와 실행: 새 피버를 30번 충전한다.
+        Fever fever = CreateChargedFever(30);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void PercentText_30번_충전하면_MAX다()
+    {
+        // 준비와 실행: 새 피버를 30번 충전한다.
+        Fever fever = CreateChargedFever(30);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("MAX!"));
+    }
+
+    [Test]
+    public void GaugeRatio_30번_충전하면_1이다()
+    {
+        // 준비와 실행: 새 피버를 30번 충전한다.
+        Fever fever = CreateChargedFever(30);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void RemainingSeconds_30번_충전하면_10이다()
+    {
+        // 준비와 실행: 새 피버를 30번 충전한다.
+        Fever fever = CreateChargedFever(30);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void IsActive_29번_충전하면_false다()
+    {
+        // 준비와 실행: 새 피버를 29번 충전한다.
+        Fever fever = CreateChargedFever(29);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void DamageMultiplier_29번_충전하면_1이다()
+    {
+        // 준비와 실행: 새 피버를 29번 충전한다.
+        Fever fever = CreateChargedFever(29);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void RemainingSeconds_29번_충전하면_0이다()
+    {
+        // 준비와 실행: 새 피버를 29번 충전한다.
+        Fever fever = CreateChargedFever(29);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 배수가_3인_기획_값으로_30번_충전하면_3이다()
+    {
+        // 준비와 실행: 바꾼 기획 값의 피버를 30번 충전한다.
+        Fever fever = CreateChargedFever(new FeverSpec(RequiredClicks, DurationSeconds, 3), RequiredClicks);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 시간이_5인_기획_값으로_30번_충전하면_5다()
+    {
+        // 준비와 실행: 바꾼 기획 값의 피버를 30번 충전한다.
+        Fever fever = CreateChargedFever(new FeverSpec(RequiredClicks, 5, DamageMultiplier), RequiredClicks);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(5));
+    }
+
+    [Test]
+    public void 피버_중에_충전하면_false를_돌려준다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: 피버 중에 한 번 더 충전한다.
+        bool result = fever.TryCharge();
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void 피버_중에_충전해도_충전_전_값_그대로다()
+    {
+        // 준비: 30번 충전해 피버를 시작하고 충전 전 값을 적어 둔다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+        int before = fever.ChargedCount;
+
+        // 실행: 피버 중에 한 번 더 충전한다.
+        fever.TryCharge();
+
+        // 확인: 충전 전 값 그대로여야 한다.
+        Assert.That(fever.ChargedCount, Is.EqualTo(before));
+    }
+
+    [Test]
+    public void 피버_중에_충전해도_10_그대로다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: 피버 중에 한 번 더 충전한다.
+        fever.TryCharge();
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void 피버_중에_충전해도_MAX_그대로다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: 피버 중에 한 번 더 충전한다.
+        fever.TryCharge();
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("MAX!"));
     }
 }
