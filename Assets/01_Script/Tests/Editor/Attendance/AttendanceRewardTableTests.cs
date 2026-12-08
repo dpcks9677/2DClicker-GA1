@@ -270,4 +270,19 @@ public class AttendanceRewardTableTests
         // 확인: 4일차 보상이어야 한다.
         Assert.That(reward, Is.EqualTo(new Currency(CurrencyType.Gem, 7)));
     }
+
+    [Test]
+    public void AttendanceRewardTableasset에서_2칸_어제_수령의_GetClaimableDay로_읽으면_젬_5다()
+    {
+        // 준비: 기획 값 에셋과 어제 받은 2칸 출석을 만든다.
+        AttendanceRewardTableSO table = LoadAsset();
+        DateTime today = new DateTime(2026, 1, 15);
+        Attendance attendance = new Attendance(2, today.AddDays(-1));
+
+        // 실행: 오늘 받을 칸의 보상을 읽는다.
+        Currency reward = table.GetReward(attendance.GetClaimableDay(today).Value);
+
+        // 확인: 젬 5여야 한다.
+        Assert.That(reward, Is.EqualTo(new Currency(CurrencyType.Gem, 5)));
+    }
 }
