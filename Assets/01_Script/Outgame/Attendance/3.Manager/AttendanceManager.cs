@@ -12,6 +12,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     private Attendance _attendance;
     private IDateProvider _dateProvider;
+    private IAttendanceRepository _repository;
 
     // 출석 상태가 바뀔 때 호출되는 이벤트.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
@@ -27,6 +28,23 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         // 보상 표에서 그 일차의 보상을 읽는다.
         return _rewardTable.GetReward(day);
+    }
+
+    // 오늘 칸을 받고 저장한 뒤 변경 이벤트를 낸다.
+    public bool TryClaim()
+    {
+        // 날짜를 한 번 읽어 수령한다. 오늘 이미 받았으면 저장과 이벤트가 없다.
+        if (!_attendance.TryClaim(_dateProvider.Today))
+        {
+            return false;
+        }
+
+        // 저장한다. 저장소가 없으면 건너뛴다.
+        _repository?.Save(_attendance);
+
+        // 바뀐 출석 상태를 구독자에게 알린다.
+        OnAttendanceChanged?.Invoke(_attendance);
+        return true;
     }
 
     protected override void OnAwake()
@@ -59,7 +77,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         }
 
         // 로그인한 계정의 출석 상태를 불러온다.
-        IAttendanceRepository repository = new PlayerPrefsAttendanceRepository(account.Email);
-        _attendance = repository.Load();
+        _repository = new PlayerPrefsAttendanceRepository(account.Email);
+        _attendance = _repository.Load();
     }
 }

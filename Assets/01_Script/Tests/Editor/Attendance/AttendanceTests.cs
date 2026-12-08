@@ -276,4 +276,173 @@ public class AttendanceTests
         // 실행·확인: 칸 수 8로 만들면 범위 예외가 나야 한다.
         Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(8));
     }
+
+    [Test]
+    public void TryClaim_0칸이고_날짜가_없으면_true를_돌려준다()
+    {
+        // 준비: 날짜가 없는 0칸 출석을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 실행: 오늘 수령을 시도한다.
+        bool result = attendance.TryClaim(Today);
+
+        // 확인: 받았어야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void TryClaim_0칸에서_오늘_수령하면_ClaimedCount는_1이다()
+    {
+        // 준비: 날짜가 없는 0칸 출석을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 칸 수가 1이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void TryClaim_0칸에서_오늘_수령하면_LastClaimDate는_오늘이다()
+    {
+        // 준비: 날짜가 없는 0칸 출석을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 마지막 수령이 오늘이어야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void TryClaim_0칸에서_오늘_수령한_뒤_CanClaim은_false다()
+    {
+        // 준비: 날짜가 없는 0칸 출석을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 오늘은 더 받을 수 없어야 한다.
+        Assert.That(attendance.CanClaim(Today), Is.False);
+    }
+
+    [Test]
+    public void TryClaim_3칸이고_마지막_수령이_어제이면_ClaimedCount는_4가_된다()
+    {
+        // 준비: 마지막 수령이 어제인 3칸 출석을 만든다.
+        Attendance attendance = new Attendance(3, Today.AddDays(-1));
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 칸 수가 4이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void TryClaim_6칸이고_마지막_수령이_어제이면_ClaimedCount는_7이_된다()
+    {
+        // 준비: 마지막 수령이 어제인 6칸 출석을 만든다.
+        Attendance attendance = new Attendance(6, Today.AddDays(-1));
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 칸 수가 7이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+    }
+
+    [Test]
+    public void TryClaim_7칸이고_마지막_수령이_어제이면_ClaimedCount는_1이_된다()
+    {
+        // 준비: 마지막 수령이 어제인 7칸 출석을 만든다.
+        Attendance attendance = new Attendance(7, Today.AddDays(-1));
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 칸 수가 1이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 마지막_수령이_내일이면_LastClaimDate는_오늘이_된다()
+    {
+        // 준비: 마지막 수령이 내일인 3칸 출석을 만든다.
+        Attendance attendance = new Attendance(3, Today.AddDays(1));
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 마지막 수령이 오늘이어야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void today가_오늘_14시_30분이면_LastClaimDate는_오늘_0시다()
+    {
+        // 준비: 날짜가 없는 0칸 출석을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 실행: 오늘 14시 30분에 수령한다.
+        attendance.TryClaim(Today.AddHours(14).AddMinutes(30));
+
+        // 확인: 마지막 수령이 오늘이어야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 오늘_수령한_상태에서_다시_부르면_false를_돌려준다()
+    {
+        // 준비: 오늘 수령한 1칸 출석을 만든다.
+        Attendance attendance = new Attendance(1, Today);
+
+        // 실행: 오늘 수령을 시도한다.
+        bool result = attendance.TryClaim(Today);
+
+        // 확인: 거부해야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void TryClaim_3칸이고_마지막_수령이_오늘이면_부른_뒤에도_ClaimedCount는_3이다()
+    {
+        // 준비: 마지막 수령이 오늘인 3칸 출석을 만든다.
+        Attendance attendance = new Attendance(3, Today);
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 칸 수가 3이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void TryClaim_3칸이고_마지막_수령이_오늘이면_부른_뒤에도_LastClaimDate는_오늘이다()
+    {
+        // 준비: 마지막 수령이 오늘인 3칸 출석을 만든다.
+        Attendance attendance = new Attendance(3, Today);
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(Today);
+
+        // 확인: 마지막 수령이 오늘이어야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void TryClaim_마지막_수령이_오늘_0시이고_today가_오늘_14시_30분이면_false를_돌려준다()
+    {
+        // 준비: 마지막 수령이 오늘 0시인 3칸 출석을 만든다.
+        Attendance attendance = new Attendance(3, Today);
+
+        // 실행: 오늘 14시 30분에 수령을 시도한다.
+        bool result = attendance.TryClaim(Today.AddHours(14).AddMinutes(30));
+
+        // 확인: 거부해야 한다.
+        Assert.That(result, Is.False);
+    }
 }

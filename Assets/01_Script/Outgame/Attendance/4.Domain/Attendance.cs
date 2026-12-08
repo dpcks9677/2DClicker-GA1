@@ -43,6 +43,22 @@ public class Attendance : IReadOnlyAttendance
         return ClaimedCount % DayCount + 1;
     }
 
+    // 오늘 칸을 받는다. 받았으면 true다.
+    public bool TryClaim(DateTime today)
+    {
+        // 오늘 이미 받았으면 아무것도 바꾸지 않는다.
+        int? day = GetClaimableDay(today);
+        if (day == null)
+        {
+            return false;
+        }
+
+        // 받은 칸과 수령 날짜(날짜만)를 기록한다.
+        ClaimedCount = day.Value;
+        LastClaimDate = today.Date;
+        return true;
+    }
+
     public int GetCheckedCount(DateTime today)
     {
         // 7칸을 다 받고 새 날이 되면 새 바퀴라 체크가 없다.
