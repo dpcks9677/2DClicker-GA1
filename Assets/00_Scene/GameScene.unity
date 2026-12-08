@@ -563,6 +563,7 @@ Transform:
   - {fileID: 501458263}
   - {fileID: 1681712120}
   - {fileID: 1291519030}
+  - {fileID: 973849885}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &630000572
@@ -667,6 +668,51 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6638576285521383656, guid: 5a294a4b60fd9495ead414d46c71d020, type: 3}
   m_PrefabInstance: {fileID: 630000572}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &973849884
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 973849885}
+  - component: {fileID: 973849886}
+  m_Layer: 0
+  m_Name: FeverManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &973849885
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 973849884}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 622283647}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &973849886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 973849884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44ccb16890cb636459ba9100ef85c7e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FeverManager
+  _specAsset: {fileID: 11400000, guid: f745d78cb4d214a4aa75f01f49a17bc8, type: 2}
 --- !u!1 &1047782105 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2319404433083915974, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}

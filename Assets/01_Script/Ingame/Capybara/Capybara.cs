@@ -25,5 +25,11 @@ public class Capybara : MonoBehaviour
 
         // 클릭 정보를 넘겨 연출을 모두 재생한다.
         _feedbackContainer.PlayAll(clickInfo);
+
+        // 손 클릭만 피버 게이지를 채운다.
+        if (clickInfo.ClickType == ClickType.Manual)
+        {
+            FeverManager.Instance.TryCharge();
+        }
     }
 }

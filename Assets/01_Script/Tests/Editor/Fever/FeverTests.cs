@@ -1,0 +1,259 @@
+using System;
+using NUnit.Framework;
+
+// Fever 엔티티의 충전 규칙과 기획 값 검사를 확인하는 테스트.
+public class FeverTests
+{
+    private const int RequiredClicks = 30;
+    private const double DurationSeconds = 10;
+    private const double DamageMultiplier = 2;
+
+    private static Fever CreateFever()
+    {
+        // 기본 기획 값으로 새 피버를 만든다.
+        return new Fever(new FeverSpec(RequiredClicks, DurationSeconds, DamageMultiplier));
+    }
+
+    private static Fever CreateChargedFever(int count)
+    {
+        // 새 피버를 만들어 정한 횟수만큼 충전한다.
+        Fever fever = CreateFever();
+        for (int i = 0; i < count; i++)
+        {
+            fever.TryCharge();
+        }
+
+        return fever;
+    }
+
+    [Test]
+    public void ChargedCount_새_피버면_0이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.ChargedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void GaugeRatio_새_피버면_0이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 새_피버면_0퍼센트다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("0%"));
+    }
+
+    [Test]
+    public void 새_피버에서_한_번_충전하면_true를_돌려준다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 한 번 충전한다.
+        bool result = fever.TryCharge();
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void 한_번_충전하면_1이다()
+    {
+        // 준비와 실행: 새 피버를 1번 충전한다.
+        Fever fever = CreateChargedFever(1);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.ChargedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 한_번_충전하면_30분의_1이다()
+    {
+        // 준비와 실행: 새 피버를 1번 충전한다.
+        Fever fever = CreateChargedFever(1);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f / RequiredClicks));
+    }
+
+    [Test]
+    public void 한_번_충전하면_3퍼센트다()
+    {
+        // 준비와 실행: 새 피버를 1번 충전한다.
+        Fever fever = CreateChargedFever(1);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("3%"));
+    }
+
+    [Test]
+    public void 두_번_충전하면_6퍼센트다()
+    {
+        // 준비와 실행: 새 피버를 2번 충전한다.
+        Fever fever = CreateChargedFever(2);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("6%"));
+    }
+
+    [Test]
+    public void 세_번_충전하면_10퍼센트다()
+    {
+        // 준비와 실행: 새 피버를 3번 충전한다.
+        Fever fever = CreateChargedFever(3);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("10%"));
+    }
+
+    [Test]
+    public void PercentText_29번_충전하면_96퍼센트다()
+    {
+        // 준비와 실행: 새 피버를 29번 충전한다.
+        Fever fever = CreateChargedFever(29);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("96%"));
+    }
+
+    [Test]
+    public void 필요_클릭이_1이면_예외_없이_만들어진다()
+    {
+        // 실행과 확인: 예외 없이 만들어져야 한다.
+        Assert.DoesNotThrow(() => new Fever(new FeverSpec(1, DurationSeconds, DamageMultiplier)));
+    }
+
+    [Test]
+    public void 시간이_0점1이면_예외_없이_만들어진다()
+    {
+        // 실행과 확인: 예외 없이 만들어져야 한다.
+        Assert.DoesNotThrow(() => new Fever(new FeverSpec(RequiredClicks, 0.1, DamageMultiplier)));
+    }
+
+    [Test]
+    public void 배수가_1점1이면_예외_없이_만들어진다()
+    {
+        // 실행과 확인: 예외 없이 만들어져야 한다.
+        Assert.DoesNotThrow(() => new Fever(new FeverSpec(RequiredClicks, DurationSeconds, 1.1)));
+    }
+
+    [Test]
+    public void 기획_값이_null이면_ArgumentNullException을_던진다()
+    {
+        // 실행과 확인: 기획 값 없이 만들면 예외가 나야 한다.
+        Assert.Throws<ArgumentNullException>(() => new Fever(null));
+    }
+
+    [Test]
+    public void 필요_클릭이_0이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(0, DurationSeconds, DamageMultiplier);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 필요_클릭이_마이너스1이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(-1, DurationSeconds, DamageMultiplier);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 시간이_0이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(RequiredClicks, 0, DamageMultiplier);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 시간이_마이너스1이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(RequiredClicks, -1, DamageMultiplier);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 시간이_NaN이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(RequiredClicks, double.NaN, DamageMultiplier);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 시간이_양의_무한대면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(RequiredClicks, double.PositiveInfinity, DamageMultiplier);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 배수가_1이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(RequiredClicks, DurationSeconds, 1);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 배수가_0점5면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(RequiredClicks, DurationSeconds, 0.5);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 배수가_NaN이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(RequiredClicks, DurationSeconds, double.NaN);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 배수가_양의_무한대면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 잘못된 값이 든 기획 값을 만든다.
+        FeverSpec spec = new FeverSpec(RequiredClicks, DurationSeconds, double.PositiveInfinity);
+
+        // 실행과 확인: 만들면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(spec));
+    }
+}
