@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 // PlayerPrefsAttendanceRepository의 생성, 저장, 불러오기를 확인하는 테스트.
 public class PlayerPrefsAttendanceRepositoryTests
@@ -21,6 +23,7 @@ public class PlayerPrefsAttendanceRepositoryTests
     };
 
     private static readonly DateTime ClaimDate = new DateTime(2026, 3, 5);
+    private static readonly Regex BrokenWarning = new Regex("출석 저장값이 깨져");
 
     // 테스트 전에 이미 있던 값. 끝나면 되돌린다.
     private readonly Dictionary<string, string> _backup = new Dictionary<string, string>();
@@ -68,6 +71,20 @@ public class PlayerPrefsAttendanceRepositoryTests
         finally
         {
             CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    // a@test.com의 두 키에 저장값을 넣는다. null인 키는 만들지 않는다.
+    private static void SetSavedValues(string count, string date)
+    {
+        if (count != null)
+        {
+            PlayerPrefs.SetString(CountKeyA, count);
+        }
+
+        if (date != null)
+        {
+            PlayerPrefs.SetString(DateKeyA, date);
         }
     }
 
@@ -196,5 +213,294 @@ public class PlayerPrefsAttendanceRepositoryTests
 
         // 실행·확인: null을 저장하면 예외가 나야 한다.
         Assert.Throws<ArgumentNullException>(() => repository.Save(null));
+    }
+
+    [Test]
+    public void 두_키가_모두_없으면_0칸_날짜_없음이다()
+    {
+        // 준비: 두 키를 만들지 않는다.
+
+        // 실행: 불러온다.
+        Attendance loaded = new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 칸 수와 날짜가 기대와 같아야 한다.
+        Assert.That(loaded.ClaimedCount, Is.EqualTo(0));
+        Assert.That(loaded.LastClaimDate, Is.Null);
+    }
+
+    [Test]
+    public void 두_키가_모두_없으면_경고가_없다()
+    {
+        // 준비: 두 키를 만들지 않는다.
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 아무 로그도 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_7_날짜_20260305이면_7칸_20260305다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("7", "2026-03-05");
+
+        // 실행: 불러온다.
+        Attendance loaded = new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 칸 수와 날짜가 기대와 같아야 한다.
+        Assert.That(loaded.ClaimedCount, Is.EqualTo(7));
+        Assert.That(loaded.LastClaimDate, Is.EqualTo(ClaimDate));
+    }
+
+    [Test]
+    public void 칸_수_7_날짜_20260305이면_경고가_없다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("7", "2026-03-05");
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 아무 로그도 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_0_날짜가_빈_문자열이면_경고가_없다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("0", string.Empty);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 아무 로그도 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_8_날짜_20260305이면_0칸_날짜_없음이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("8", "2026-03-05");
+
+        // 실행: 불러온다.
+        Attendance loaded = new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 칸 수와 날짜가 기대와 같아야 한다.
+        Assert.That(loaded.ClaimedCount, Is.EqualTo(0));
+        Assert.That(loaded.LastClaimDate, Is.Null);
+    }
+
+    [Test]
+    public void 칸_수_8_날짜_20260305이면_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("8", "2026-03-05");
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_마이너스1_날짜_20260305이면_0칸_날짜_없음이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("-1", "2026-03-05");
+
+        // 실행: 불러온다.
+        Attendance loaded = new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 칸 수와 날짜가 기대와 같아야 한다.
+        Assert.That(loaded.ClaimedCount, Is.EqualTo(0));
+        Assert.That(loaded.LastClaimDate, Is.Null);
+    }
+
+    [Test]
+    public void 칸_수_마이너스1_날짜_20260305이면_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("-1", "2026-03-05");
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_0_날짜_20260305이면_0칸_날짜_없음이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("0", "2026-03-05");
+
+        // 실행: 불러온다.
+        Attendance loaded = new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 칸 수와 날짜가 기대와 같아야 한다.
+        Assert.That(loaded.ClaimedCount, Is.EqualTo(0));
+        Assert.That(loaded.LastClaimDate, Is.Null);
+    }
+
+    [Test]
+    public void 칸_수_0_날짜_20260305이면_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("0", "2026-03-05");
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_1_날짜_키_없음이면_0칸_날짜_없음이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("1", null);
+
+        // 실행: 불러온다.
+        Attendance loaded = new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 칸 수와 날짜가 기대와 같아야 한다.
+        Assert.That(loaded.ClaimedCount, Is.EqualTo(0));
+        Assert.That(loaded.LastClaimDate, Is.Null);
+    }
+
+    [Test]
+    public void 칸_수_1_날짜_키_없음이면_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("1", null);
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_3_날짜_notadate이면_0칸_날짜_없음이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("3", "not-a-date");
+
+        // 실행: 불러온다.
+        Attendance loaded = new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 칸 수와 날짜가 기대와 같아야 한다.
+        Assert.That(loaded.ClaimedCount, Is.EqualTo(0));
+        Assert.That(loaded.LastClaimDate, Is.Null);
+    }
+
+    [Test]
+    public void 칸_수_3_날짜_notadate이면_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("3", "not-a-date");
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_abc_날짜_20260305이면_0칸_날짜_없음이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("abc", "2026-03-05");
+
+        // 실행: 불러온다.
+        Attendance loaded = new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 칸 수와 날짜가 기대와 같아야 한다.
+        Assert.That(loaded.ClaimedCount, Is.EqualTo(0));
+        Assert.That(loaded.LastClaimDate, Is.Null);
+    }
+
+    [Test]
+    public void 칸_수_abc_날짜_20260305이면_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("abc", "2026-03-05");
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_키_없음_날짜_20260305이면_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues(null, "2026-03-05");
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_0_날짜_notadate이면_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("0", "not-a-date");
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_8_날짜_notadate처럼_두_규칙을_어겨도_경고가_한_줄이다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("8", "not-a-date");
+        LogAssert.Expect(LogType.Warning, BrokenWarning);
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 경고 한 번 말고 다른 로그가 없어야 한다.
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [Test]
+    public void 칸_수_3_날짜_notadate를_불러온_뒤에도_두_키의_문자열은_그대로다()
+    {
+        // 준비: 저장값을 문자열로 직접 넣는다.
+        SetSavedValues("3", "not-a-date");
+
+        // 실행: 불러온다.
+        new PlayerPrefsAttendanceRepository(EmailA).Load();
+
+        // 확인: 두 키의 문자열이 그대로여야 한다.
+        Assert.That(PlayerPrefs.GetString(CountKeyA), Is.EqualTo("3"));
+        Assert.That(PlayerPrefs.GetString(DateKeyA), Is.EqualTo("not-a-date"));
     }
 }
