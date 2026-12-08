@@ -27,8 +27,8 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 
     private void Update()
     {
-        // 피버 시간이 흐르지 않았으면 알리지 않는다.
-        if (!_fever.Tick(Time.deltaTime))
+        // 시작에 실패해 피버가 없거나 시간이 흐르지 않았으면 알리지 않는다.
+        if (_fever == null || !_fever.Tick(Time.deltaTime))
         {
             return;
         }

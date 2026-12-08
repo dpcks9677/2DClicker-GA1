@@ -34,7 +34,7 @@ public class UI_FeverGauge : MonoBehaviour
 
     private void Refresh(IReadOnlyFever fever)
     {
-        // 게이지를 모은 비율만큼 채운다.
+        // 모으는 중에는 모은 비율, 피버 중에는 남은 시간 비율만큼 채운다.
         _fillImage.fillAmount = fever.GaugeRatio;
 
         // 퍼센트 글자를 넣는다.

@@ -1,6 +1,6 @@
 using System;
 
-// 모은 클릭 수와 충전 규칙을 가진 피버 엔티티.
+// 클릭을 모아 피버를 시작하고, 시간이 다 되면 끝내고 비우는 규칙을 가진 피버 엔티티.
 public class Fever : IReadOnlyFever
 {
     private readonly FeverSpec _spec;
