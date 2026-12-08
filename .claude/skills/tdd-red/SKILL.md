@@ -1,13 +1,13 @@
 ---
 name: tdd-red
-description: 승인된 테스트 시나리오(docs/features/{기능}/issue-{N}.md)를 실패하는 EditMode 테스트 코드로 바꿀 때 쓴다. `/tdd-red 1`처럼 이슈 번호를 준다. 시그니처대로 빈 껍데기(stub)를 만들고, 시나리오를 NUnit 테스트로 옮기고, 새 테스트가 「구현이 없어서」 실패하는지 확인한다. test-scenarios 다음 단계(TDD의 Red)다.
+description: 승인된 테스트 시나리오(docs/features/{기능}/issue-{N}.md)를 실패하는 EditMode 테스트 코드로 바꿀 때 쓴다. `/tdd-red fever 1`처럼 기능 이름과 이슈 번호를 준다. 시그니처대로 빈 껍데기(stub)를 만들고, 시나리오를 NUnit 테스트로 옮기고, 새 테스트가 「구현이 없어서」 실패하는지 확인한다. test-scenarios 다음 단계(TDD의 Red)다.
 ---
 
 # 실패하는 테스트 만들기 (tdd-red)
 
 `test-scenarios`로 승인받은 `issue-{N}.md`의 시나리오를 NUnit 테스트 코드로 바꾸는 절차다. 목적은 구현 전에 테스트가 컴파일되고 **구현이 없어서** 실패하는 것을 확인하는 것이다. 구현은 다음 단계에서 한다. 이 Skill은 테스트 파일과 stub만 만든다. 커밋은 사용자가 요청할 때만 한다.
 
-입력: 이슈 번호 (`$ARGUMENTS`). 예: `/tdd-red 1`
+입력: `[기능] 이슈번호` (`$ARGUMENTS`). 예: `/tdd-red fever 1`, `/tdd-red 1`
 
 ## 지켜야 할 것
 
@@ -23,8 +23,8 @@ description: 승인된 테스트 시나리오(docs/features/{기능}/issue-{N}.m
 
 ## 0. 준비
 
-1. `$ARGUMENTS`에서 이슈 번호 N을 읽는다. 숫자가 아니거나 비었으면 사용법(`/tdd-red 1`)을 알리고 멈춘다.
-2. 기능 폴더를 정한다. `docs/features/*/issue-{N}.md`가 하나뿐이면 그 폴더다. 여럿이면 사용자에게 묻는다. 없으면 `/test-scenarios {N}`을 먼저 하라고 알리고 멈춘다.
+1. `$ARGUMENTS`에서 기능 이름(있으면)과 이슈 번호 N을 읽는다. 번호가 숫자가 아니거나 비었으면 사용법(`/tdd-red fever 1`)을 알리고 멈춘다.
+2. 기능 폴더를 정한다. 기능 이름을 받았으면 `docs/features/{기능}/`이다. 번호만 받았으면 `docs/features/*/issue-{N}.md`가 하나뿐일 때만 그 폴더이고, 여럿이면 사용자에게 묻는다. `issue-{N}.md`가 없으면 `/test-scenarios {기능} {N}`을 먼저 하라고 알리고 멈춘다.
 3. `issue-{N}.md`에 「시그니처」와 「테스트 시나리오」가 모두 있는지 본다. 시나리오 앞의 `[ ]`가 비어 있어도 승인된 것으로 본다(문서는 승인된 뒤에만 완성된다). 둘 중 하나가 없으면 알리고 멈춘다.
 4. **기준선**: stub을 만들기 전에 EditMode 테스트를 한 번 돌려 기존 테스트의 개수와 결과를 적어 둔다. 기존 테스트가 이미 실패하면 알리고 어떻게 할지 묻는다(이 Skill은 기존 테스트를 고치지 않는다).
 
