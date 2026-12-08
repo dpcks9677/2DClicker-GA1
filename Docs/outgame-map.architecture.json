@@ -1,0 +1,688 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "CapybaraClicker 아웃게임 구조",
+  "quality_profile": "standard",
+  "viewBox": [
+   1530,
+   820
+  ]
+ },
+ "components": [
+  {
+   "id": "clicker",
+   "type": "external",
+   "label": "Clicker",
+   "sublabel": "인게임",
+   "pos": [
+    30,
+    230
+   ],
+   "size": [
+    140,
+    60
+   ]
+  },
+  {
+   "id": "capybara",
+   "type": "external",
+   "label": "Capybara",
+   "sublabel": "인게임",
+   "pos": [
+    30,
+    390
+   ],
+   "size": [
+    140,
+    60
+   ]
+  },
+  {
+   "id": "auto",
+   "type": "external",
+   "label": "AutoClicker",
+   "sublabel": "인게임",
+   "pos": [
+    30,
+    550
+   ],
+   "size": [
+    140,
+    60
+   ]
+  },
+  {
+   "id": "uicur",
+   "type": "frontend",
+   "label": "UI_Currency",
+   "sublabel": "UI",
+   "pos": [
+    260,
+    80
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "curm",
+   "type": "backend",
+   "label": "CurrencyManager",
+   "sublabel": "3.Manager",
+   "pos": [
+    260,
+    390
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "icur",
+   "type": "security",
+   "label": "ICurrencyRepository",
+   "sublabel": "4.Domain",
+   "pos": [
+    260,
+    550
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "cur",
+   "type": "security",
+   "label": "Currency",
+   "sublabel": "4.Domain",
+   "pos": [
+    480,
+    550
+   ],
+   "size": [
+    130,
+    60
+   ]
+  },
+  {
+   "id": "currepo",
+   "type": "database",
+   "label": "PlayerPrefsCurrencyRepository",
+   "sublabel": "5.Repository",
+   "pos": [
+    260,
+    710
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "uiup",
+   "type": "frontend",
+   "label": "UI_UpgradeItem",
+   "sublabel": "UI",
+   "pos": [
+    690,
+    80
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "buy",
+   "type": "messagebus",
+   "label": "PurchaseUpgradeUseCase",
+   "sublabel": "2.UseCase",
+   "pos": [
+    690,
+    230
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "upm",
+   "type": "backend",
+   "label": "UpgradeManager",
+   "sublabel": "3.Manager",
+   "pos": [
+    690,
+    390
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "iup",
+   "type": "security",
+   "label": "IUpgradeRepository",
+   "sublabel": "4.Domain",
+   "pos": [
+    690,
+    550
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "up",
+   "type": "security",
+   "label": "Upgrade",
+   "sublabel": "4.Domain",
+   "pos": [
+    910,
+    550
+   ],
+   "size": [
+    130,
+    60
+   ]
+  },
+  {
+   "id": "uprepo",
+   "type": "database",
+   "label": "PlayerPrefsUpgradeRepository",
+   "sublabel": "5.Repository",
+   "pos": [
+    690,
+    710
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "uilog",
+   "type": "frontend",
+   "label": "UI_Login",
+   "sublabel": "UI",
+   "pos": [
+    1120,
+    80
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "sign",
+   "type": "messagebus",
+   "label": "SignInOrSignUpUseCase",
+   "sublabel": "2.UseCase",
+   "pos": [
+    1120,
+    230
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "accm",
+   "type": "backend",
+   "label": "AccountManager",
+   "sublabel": "3.Manager",
+   "pos": [
+    1120,
+    390
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "iauth",
+   "type": "security",
+   "label": "IAuthService",
+   "sublabel": "4.Domain (Auth)",
+   "pos": [
+    1120,
+    550
+   ],
+   "size": [
+    200,
+    60
+   ]
+  },
+  {
+   "id": "acc",
+   "type": "security",
+   "label": "Account",
+   "sublabel": "4.Domain + 명세 2개",
+   "pos": [
+    1340,
+    550
+   ],
+   "size": [
+    150,
+    60
+   ]
+  },
+  {
+   "id": "auth",
+   "type": "database",
+   "label": "LocalAuthService",
+   "sublabel": "5.Repository (Auth)",
+   "pos": [
+    1120,
+    710
+   ],
+   "size": [
+    200,
+    60
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "인게임",
+   "wraps": [
+    "clicker",
+    "capybara",
+    "auto"
+   ],
+   "pad": 14
+  },
+  {
+   "kind": "region",
+   "label": "재화 Currency",
+   "wraps": [
+    "uicur",
+    "curm",
+    "icur",
+    "cur",
+    "currepo"
+   ],
+   "pad": 18
+  },
+  {
+   "kind": "region",
+   "label": "업그레이드 Upgrade",
+   "wraps": [
+    "uiup",
+    "buy",
+    "upm",
+    "iup",
+    "up",
+    "uprepo"
+   ],
+   "pad": 18
+  },
+  {
+   "kind": "region",
+   "label": "계정 Account · Auth",
+   "wraps": [
+    "uilog",
+    "sign",
+    "accm",
+    "iauth",
+    "acc",
+    "auth"
+   ],
+   "pad": 18
+  }
+ ],
+ "connections": [
+  {
+   "from": "clicker",
+   "to": "capybara",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "label": "Hit",
+   "labelDy": 26
+  },
+  {
+   "from": "auto",
+   "to": "capybara",
+   "variant": "default",
+   "fromSide": "top",
+   "toSide": "bottom",
+   "label": "Hit"
+  },
+  {
+   "from": "capybara",
+   "to": "curm",
+   "variant": "default",
+   "label": "Add"
+  },
+  {
+   "from": "clicker",
+   "to": "upm",
+   "variant": "default",
+   "label": "ClickPower",
+   "fromSide": "right",
+   "toSide": "top",
+   "via": [
+    [
+     200,
+     260
+    ],
+    [
+     200,
+     345
+    ],
+    [
+     790,
+     345
+    ]
+   ],
+   "labelAt": [
+    320,
+    340
+   ]
+  },
+  {
+   "from": "auto",
+   "to": "upm",
+   "variant": "default",
+   "label": "AutoPower",
+   "fromSide": "right",
+   "toSide": "left",
+   "via": [
+    [
+     215,
+     580
+    ],
+    [
+     215,
+     485
+    ],
+    [
+     650,
+     485
+    ],
+    [
+     650,
+     420
+    ]
+   ],
+   "labelAt": [
+    330,
+    480
+   ]
+  },
+  {
+   "from": "uicur",
+   "to": "curm",
+   "variant": "dashed",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "label": "구독",
+   "labelDy": 40
+  },
+  {
+   "from": "uiup",
+   "to": "upm",
+   "variant": "dashed",
+   "label": "구독",
+   "fromSide": "left",
+   "toSide": "left",
+   "via": [
+    [
+     650,
+     110
+    ],
+    [
+     650,
+     420
+    ]
+   ],
+   "labelAt": [
+    650,
+    180
+   ]
+  },
+  {
+   "from": "uiup",
+   "to": "curm",
+   "variant": "dashed",
+   "label": "구독",
+   "fromSide": "left",
+   "toSide": "top",
+   "via": [
+    [
+     620,
+     110
+    ],
+    [
+     620,
+     320
+    ],
+    [
+     360,
+     320
+    ]
+   ],
+   "labelAt": [
+    560,
+    315
+   ]
+  },
+  {
+   "from": "uiup",
+   "to": "buy",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "label": "구매",
+   "labelDy": 26
+  },
+  {
+   "from": "buy",
+   "to": "upm",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "label": "레벨업",
+   "labelDy": 26
+  },
+  {
+   "from": "buy",
+   "to": "curm",
+   "variant": "default",
+   "label": "TrySpend",
+   "fromSide": "left",
+   "toSide": "right",
+   "via": [
+    [
+     590,
+     260
+    ],
+    [
+     590,
+     420
+    ]
+   ],
+   "labelAt": [
+    590,
+    285
+   ]
+  },
+  {
+   "from": "uilog",
+   "to": "sign",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "label": "Execute",
+   "labelDy": 26
+  },
+  {
+   "from": "sign",
+   "to": "accm",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "label": "SignUp/In",
+   "labelDy": 26
+  },
+  {
+   "from": "upm",
+   "to": "accm",
+   "variant": "default",
+   "label": "Email",
+   "labelAt": [
+    1000,
+    415
+   ]
+  },
+  {
+   "from": "curm",
+   "to": "accm",
+   "variant": "default",
+   "label": "Email",
+   "fromSide": "bottom",
+   "toSide": "left",
+   "via": [
+    [
+     360,
+     515
+    ],
+    [
+     1085,
+     515
+    ],
+    [
+     1085,
+     420
+    ]
+   ],
+   "labelAt": [
+    960,
+    510
+   ]
+  },
+  {
+   "from": "curm",
+   "to": "icur",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "upm",
+   "to": "iup",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "accm",
+   "to": "iauth",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "curm",
+   "to": "cur",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "via": [
+    [
+     360,
+     530
+    ],
+    [
+     545,
+     530
+    ]
+   ]
+  },
+  {
+   "from": "upm",
+   "to": "up",
+   "variant": "default"
+  },
+  {
+   "from": "sign",
+   "to": "acc",
+   "variant": "default",
+   "label": "생성",
+   "fromSide": "right",
+   "toSide": "top",
+   "via": [
+    [
+     1415,
+     260
+    ]
+   ],
+   "labelAt": [
+    1415,
+    330
+   ]
+  },
+  {
+   "from": "currepo",
+   "to": "icur",
+   "variant": "emphasis",
+   "fromSide": "top",
+   "toSide": "bottom",
+   "label": "구현"
+  },
+  {
+   "from": "uprepo",
+   "to": "iup",
+   "variant": "emphasis",
+   "fromSide": "top",
+   "toSide": "bottom",
+   "label": "구현"
+  },
+  {
+   "from": "auth",
+   "to": "iauth",
+   "variant": "emphasis",
+   "fromSide": "top",
+   "toSide": "bottom",
+   "label": "구현"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "slate",
+   "title": "선",
+   "items": [
+    "실선: 메서드 호출",
+    "점선: 이벤트 구독",
+    "굵은 강조선: 인터페이스 구현"
+   ]
+  },
+  {
+   "dot": "emerald",
+   "title": "위에서 아래로",
+   "items": [
+    "UI → 2.UseCase → 3.Manager → 4.Domain ← 5.Repository",
+    "저장소 구현은 위의 인터페이스를 향한다"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "그림에서 줄인 것",
+   "items": [
+    "Manager가 구현 클래스를 new 하는 선",
+    "UI_Login의 명세 직접 사용과 AccountManager.Email 읽기"
+   ]
+  }
+ ]
+}
