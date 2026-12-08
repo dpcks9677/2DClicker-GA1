@@ -562,8 +562,84 @@ Transform:
   - {fileID: 1649017144}
   - {fileID: 501458263}
   - {fileID: 1681712120}
+  - {fileID: 1291519030}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1047782105 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2319404433083915974, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 1807531854}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1047782106 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5208946201157087590, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 1807531854}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1047782105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &1047782107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1047782105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bd068a3bf6a7cd4a9defc8484274c30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
+  _button: {fileID: 1047782106}
+  _popup: {fileID: 1989244894}
+--- !u!1 &1291519029
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1291519030}
+  - component: {fileID: 1291519031}
+  m_Layer: 0
+  m_Name: AttendanceManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1291519030
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291519029}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 622283647}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1291519031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291519029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5a5d5d2d3872834693551c0a447e064, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttendanceManager
+  _rewardTable: {fileID: 11400000, guid: 00d61314b9cf7fc4697648fa5dc1213b, type: 2}
 --- !u!1 &1459482521
 GameObject:
   m_ObjectHideFlags: 0
@@ -1776,6 +1852,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8701999264643342412, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1807531857}
+    - targetCorrespondingSourceObject: {fileID: 2319404433083915974, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1047782107}
   m_SourcePrefab: {fileID: 100100000, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
 --- !u!224 &1807531855 stripped
 RectTransform:
@@ -2048,13 +2127,114 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8160099125596828435, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1989244894}
   m_SourcePrefab: {fileID: 100100000, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
 --- !u!224 &1989244882 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3753514716916704409, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
   m_PrefabInstance: {fileID: 1989244881}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1989244883 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5418394000826805190, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &1989244884 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7265999942549944037, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &1989244885 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1803354095880356334, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!224 &1989244886 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7330528710102893533, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1989244887 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8931907678055906709, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1989244888 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 412844332996102580, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1989244889 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8324287007006334436, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1989244890 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 323159221560004489, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1989244891 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2071514354529347909, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1989244892 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4116947692051740616, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1989244893 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8160099125596828435, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1989244881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1989244894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1989244893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8de12210f6408bf4da43911b495b82b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendancePopup
+  _slots:
+  - {fileID: 1989244892}
+  - {fileID: 1989244891}
+  - {fileID: 1989244890}
+  - {fileID: 1989244889}
+  - {fileID: 1989244888}
+  - {fileID: 1989244887}
+  - {fileID: 1989244886}
+  _messageText: {fileID: 1989244883}
+  _claimButton: {fileID: 1989244885}
+  _closeButton: {fileID: 1989244884}
+  _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
 --- !u!1 &2014206186
 GameObject:
   m_ObjectHideFlags: 0
