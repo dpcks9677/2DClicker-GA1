@@ -595,6 +595,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
   _button: {fileID: 1047782106}
   _popup: {fileID: 1989244894}
+  _redDot: {fileID: 1682039483}
 --- !u!1 &1291519029
 GameObject:
   m_ObjectHideFlags: 0
@@ -881,6 +882,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeManager
   _specTable: {fileID: 11400000, guid: 0786d396bf239364caa17fdc4e188242, type: 2}
+--- !u!1 &1682039483 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2526500252365705811, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 1807531854}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1778496691
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -51,8 +51,9 @@ public class UI_AttendancePopup : MonoBehaviour
 
     private void Start()
     {
-        // 출석 변경 이벤트를 구독하고 닫기 버튼을 연결한다.
+        // 출석 변경 이벤트를 구독하고 수령 버튼과 닫기 버튼을 연결한다.
         AttendanceManager.Instance.OnAttendanceChanged += OnAttendanceChanged;
+        _claimButton.onClick.AddListener(Claim);
         _closeButton.onClick.AddListener(Close);
 
         // 현재 상태로 한 번 그린다.
@@ -81,6 +82,12 @@ public class UI_AttendancePopup : MonoBehaviour
     {
         // 창을 닫는다.
         gameObject.SetActive(false);
+    }
+
+    private void Claim()
+    {
+        // 수령을 맡긴다. 결과는 변경 이벤트로 다시 그린다.
+        _claimUseCase.Execute();
     }
 
     private void OnAttendanceChanged(IReadOnlyAttendance attendance)

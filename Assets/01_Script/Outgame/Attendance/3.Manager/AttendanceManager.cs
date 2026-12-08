@@ -14,6 +14,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private IDateProvider _dateProvider;
     private IAttendanceRepository _repository;
 
+    // 구독자가 마지막으로 알고 있는 「받을 수 있는가」.
+    private bool _wasClaimable;
+
     // 출석 상태가 바뀔 때 호출되는 이벤트.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
 
@@ -41,6 +44,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 저장한다. 저장소가 없으면 건너뛴다.
         _repository?.Save(_attendance);
+        _wasClaimable = false;
 
         // 바뀐 출석 상태를 구독자에게 알린다.
         OnAttendanceChanged?.Invoke(_attendance);
@@ -73,11 +77,32 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
             // 씬이 바뀌기 전까지 다른 컴포넌트가 읽을 수 있게 처음 상태로 둔다.
             _attendance = new Attendance();
+            _wasClaimable = CanClaim;
             return;
         }
 
         // 로그인한 계정의 출석 상태를 불러온다.
         _repository = new PlayerPrefsAttendanceRepository(account.Email);
         _attendance = _repository.Load();
+        _wasClaimable = CanClaim;
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 앱으로 돌아온 때만 본다. 시작이 예외로 끝났으면 상태가 없다.
+        if (!hasFocus || _attendance == null)
+        {
+            return;
+        }
+
+        // 날짜가 바뀌어 받을 수 있는지가 달라졌을 때만 알린다.
+        bool canClaim = CanClaim;
+        if (canClaim == _wasClaimable)
+        {
+            return;
+        }
+
+        _wasClaimable = canClaim;
+        OnAttendanceChanged?.Invoke(_attendance);
     }
 }
