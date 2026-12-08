@@ -37,6 +37,14 @@ public class FeverTests
         return fever;
     }
 
+    private static Fever CreateTickedFever(int count, double seconds)
+    {
+        // 정한 횟수만큼 충전한 뒤 시간을 흘린다.
+        Fever fever = CreateChargedFever(count);
+        fever.Tick(seconds);
+        return fever;
+    }
+
     [Test]
     public void ChargedCount_새_피버면_0이다()
     {
@@ -432,5 +440,388 @@ public class FeverTests
 
         // 확인: 기대한 값이어야 한다.
         Assert.That(fever.PercentText, Is.EqualTo("MAX!"));
+    }
+
+    [Test]
+    public void 피버_중에_4초가_흐르면_true를_돌려준다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: 4초를 흘린다.
+        bool result = fever.Tick(4);
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void 피버_중에_4초가_흐르면_6이다()
+    {
+        // 준비와 실행: 피버 중에 4초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(6));
+    }
+
+    [Test]
+    public void 피버_중에_4초가_흐르면_0점6이다()
+    {
+        // 준비와 실행: 피버 중에 4초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.6f));
+    }
+
+    [Test]
+    public void 피버_중에_4초가_흐르면_true다()
+    {
+        // 준비와 실행: 피버 중에 4초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    [Test]
+    public void TryCharge_10초가_흘러_피버가_끝난_뒤_한_번_충전하면_true를_돌려준다()
+    {
+        // 준비: 피버 중에 10초를 흘려 피버를 끝낸다.
+        Fever fever = CreateTickedFever(RequiredClicks, 10);
+
+        // 실행: 한 번 충전한다.
+        bool result = fever.TryCharge();
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void PercentText_10초가_흘러_피버가_끝난_뒤_한_번_충전하면_3퍼센트다()
+    {
+        // 준비: 피버 중에 10초를 흘려 피버를 끝낸다.
+        Fever fever = CreateTickedFever(RequiredClicks, 10);
+
+        // 실행: 한 번 충전한다.
+        fever.TryCharge();
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("3%"));
+    }
+
+    [Test]
+    public void 피버_중에_10초가_흐르면_true를_돌려준다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: 10초를 흘린다.
+        bool result = fever.Tick(10);
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void 피버_중에_10초가_흐르면_false다()
+    {
+        // 준비와 실행: 피버 중에 10초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 10);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void RemainingSeconds_피버_중에_10초가_흐르면_0이다()
+    {
+        // 준비와 실행: 피버 중에 10초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 10);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ChargedCount_피버_중에_10초가_흐르면_0이다()
+    {
+        // 준비와 실행: 피버 중에 10초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 10);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.ChargedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버_중에_10초가_흐르면_0퍼센트다()
+    {
+        // 준비와 실행: 피버 중에 10초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 10);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("0%"));
+    }
+
+    [Test]
+    public void 피버_중에_10초가_흐르면_1이다()
+    {
+        // 준비와 실행: 피버 중에 10초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 10);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void GaugeRatio_피버_중에_10초가_흐르면_0이다()
+    {
+        // 준비와 실행: 피버 중에 10초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 10);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 피버_중에_11초가_흐르면_true를_돌려준다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: 11초를 흘린다.
+        bool result = fever.Tick(11);
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void 피버_중에_11초가_흐르면_false다()
+    {
+        // 준비와 실행: 피버 중에 11초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 11);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void RemainingSeconds_피버_중에_11초가_흐르면_0이다()
+    {
+        // 준비와 실행: 피버 중에 11초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 11);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ChargedCount_피버_중에_11초가_흐르면_0이다()
+    {
+        // 준비와 실행: 피버 중에 11초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 11);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.ChargedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버_중에_11초가_흐르면_0퍼센트다()
+    {
+        // 준비와 실행: 피버 중에 11초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 11);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("0%"));
+    }
+
+    [Test]
+    public void 피버_중에_11초가_흐르면_1이다()
+    {
+        // 준비와 실행: 피버 중에 11초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 11);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 피버_중에_9점9초가_흐르면_true다()
+    {
+        // 준비와 실행: 피버 중에 9.9초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 9.9);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    [Test]
+    public void 피버_중에_4초가_두_번_흐르면_2다()
+    {
+        // 준비: 피버 중에 4초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 4);
+
+        // 실행: 4초를 한 번 더 흘린다.
+        fever.Tick(4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 시간이_5인_기획_값의_피버_중에_4초가_흐르면_0점2다()
+    {
+        // 준비: 시간이 5인 기획 값의 피버를 30번 충전한다.
+        Fever fever = CreateChargedFever(new FeverSpec(RequiredClicks, 5, DamageMultiplier), RequiredClicks);
+
+        // 실행: 4초를 흘린다.
+        fever.Tick(4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.2f));
+    }
+
+    [Test]
+    public void Tick_3번_충전한_피버가_아닌_상태에서_4초가_흐르면_false를_돌려준다()
+    {
+        // 준비: 3번 충전한다.
+        Fever fever = CreateChargedFever(3);
+
+        // 실행: 4초를 흘린다.
+        bool result = fever.Tick(4);
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void ChargedCount_3번_충전한_상태에서_4초가_흘러도_3이다()
+    {
+        // 준비와 실행: 3번 충전한 상태에서 4초를 흘린다.
+        Fever fever = CreateTickedFever(3, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.ChargedCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void GaugeRatio_3번_충전한_상태에서_4초가_흘러도_0점1이다()
+    {
+        // 준비와 실행: 3번 충전한 상태에서 4초를 흘린다.
+        Fever fever = CreateTickedFever(3, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.1f));
+    }
+
+    [Test]
+    public void PercentText_3번_충전한_상태에서_4초가_흘러도_10퍼센트다()
+    {
+        // 준비와 실행: 3번 충전한 상태에서 4초를 흘린다.
+        Fever fever = CreateTickedFever(3, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.PercentText, Is.EqualTo("10%"));
+    }
+
+    [Test]
+    public void IsActive_3번_충전한_상태에서_4초가_흘러도_false다()
+    {
+        // 준비와 실행: 3번 충전한 상태에서 4초를 흘린다.
+        Fever fever = CreateTickedFever(3, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void RemainingSeconds_3번_충전한_상태에서_4초가_흘러도_0이다()
+    {
+        // 준비와 실행: 3번 충전한 상태에서 4초를 흘린다.
+        Fever fever = CreateTickedFever(3, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void DamageMultiplier_3번_충전한_상태에서_4초가_흘러도_1이다()
+    {
+        // 준비와 실행: 3번 충전한 상태에서 4초를 흘린다.
+        Fever fever = CreateTickedFever(3, 4);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 피버_중에_0초가_흐르면_false를_돌려준다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: 0초를 흘린다.
+        bool result = fever.Tick(0);
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void 피버_중에_0초가_흘러도_10이다()
+    {
+        // 준비와 실행: 피버 중에 0초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, 0);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void 피버_중에_마이너스1초가_흐르면_false를_돌려준다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: -1초를 흘린다.
+        bool result = fever.Tick(-1);
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void 피버_중에_마이너스1초가_흘러도_10이다()
+    {
+        // 준비와 실행: 피버 중에 -1초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, -1);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void 피버_중에_NaN초가_흐르면_false를_돌려준다()
+    {
+        // 준비: 30번 충전해 피버를 시작한다.
+        Fever fever = CreateChargedFever(RequiredClicks);
+
+        // 실행: NaN초를 흘린다.
+        bool result = fever.Tick(double.NaN);
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void 피버_중에_NaN초가_흘러도_10이다()
+    {
+        // 준비와 실행: 피버 중에 NaN초를 흘린다.
+        Fever fever = CreateTickedFever(RequiredClicks, double.NaN);
+
+        // 확인: 기대한 값이어야 한다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(10));
     }
 }

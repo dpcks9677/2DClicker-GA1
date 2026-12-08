@@ -8,7 +8,7 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 
     private Fever _fever;
 
-    // 게이지가 채워질 때마다 호출되는 이벤트.
+    // 게이지가 채워지거나 피버 시간이 흐를 때마다 호출되는 이벤트.
     public event Action<IReadOnlyFever> OnFeverChanged;
 
     public IReadOnlyFever Fever => _fever;
@@ -23,6 +23,18 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 
         // 기획 값으로 새 피버를 만든다.
         _fever = new Fever(_specAsset.Spec);
+    }
+
+    private void Update()
+    {
+        // 피버 시간이 흐르지 않았으면 알리지 않는다.
+        if (!_fever.Tick(Time.deltaTime))
+        {
+            return;
+        }
+
+        // 바뀐 피버를 구독자에게 알린다.
+        OnFeverChanged?.Invoke(_fever);
     }
 
     public bool TryCharge()

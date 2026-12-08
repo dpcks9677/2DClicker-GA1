@@ -7,7 +7,9 @@ public class Fever : IReadOnlyFever
 
     public int ChargedCount { get; private set; }
 
-    public float GaugeRatio => (float)ChargedCount / _spec.RequiredClicks;
+    public float GaugeRatio => IsActive
+        ? (float)(RemainingSeconds / _spec.DurationSeconds)
+        : (float)ChargedCount / _spec.RequiredClicks;
 
     public string PercentText => IsActive ? "MAX!" : $"{ChargedCount * 100 / _spec.RequiredClicks}%";
 
@@ -47,6 +49,28 @@ public class Fever : IReadOnlyFever
         {
             IsActive = true;
             RemainingSeconds = _spec.DurationSeconds;
+        }
+
+        return true;
+    }
+
+    public bool Tick(double deltaSeconds)
+    {
+        // 피버가 아니거나 흐른 시간이 0 이하 또는 NaN이면 바꾸지 않는다.
+        if (!IsActive || double.IsNaN(deltaSeconds) || deltaSeconds <= 0)
+        {
+            return false;
+        }
+
+        // 남은 시간을 줄인다.
+        RemainingSeconds -= deltaSeconds;
+
+        // 시간이 다 되면 피버를 끝내고 게이지를 비운다.
+        if (RemainingSeconds <= 0)
+        {
+            IsActive = false;
+            RemainingSeconds = 0;
+            ChargedCount = 0;
         }
 
         return true;
