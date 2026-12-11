@@ -1,46 +1,70 @@
-using System.Collections;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.UI;
 
-// 입력창의 두 수와 버튼이 고른 연산을 서버로 보내고, 받은 결과를 텍스트로 보여주는 계산기 UI
+// 입력창의 두 수와 누른 버튼의 연산을 서버에 보내고, 계산 결과를 화면에 보여주는 계산기 UI
 public class UI_Calculate : MonoBehaviour
 {
-    [SerializeField] private string _baseUrl = "10.20.0.19:8000";
-    [SerializeField] private TMP_InputField _number1Input;
-    [SerializeField] private TMP_InputField _number2Input;
-    [SerializeField] private TMP_Text _resultText;
-
-    // 버튼의 OnClick에서 add, sub, mul, div 중 하나를 넘겨 호출한다
-    public void Calculate(string operation)
+    // 버튼마다 다른 연산을 부르기 위한 종류
+    public enum OperationType
     {
-        StartCoroutine(GetResult(operation));
+        Add,
+        Sub,
+        Mul,
+        Div
     }
 
-    private IEnumerator GetResult(string operation)
+    [SerializeField] private string _url = "http://127.0.0.1:8000/calculate";
+
+    [SerializeField] private TMP_InputField _number1Input;
+    [SerializeField] private TMP_InputField _number2Input;
+    [SerializeField] private Button _addButton;
+    [SerializeField] private Button _subButton;
+    [SerializeField] private Button _mulButton;
+    [SerializeField] private Button _divButton;
+    [SerializeField] private TextMeshProUGUI _resultText;
+
+    private void Start()
+    {
+        // 버튼마다 연산 종류를 넘겨 같은 메서드를 부른다
+        _addButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Add));
+        _subButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Sub));
+        _mulButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Mul));
+        _divButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Div));
+    }
+
+    private async void OnOperationButtonClick(OperationType type)
     {
         // 입력이 정수가 아니면 요청하지 않고 안내만 보여준다
         if (!int.TryParse(_number1Input.text, out int number1) || !int.TryParse(_number2Input.text, out int number2))
         {
             _resultText.text = "숫자 두 개를 정수로 입력하세요";
-            yield break;
+            return;
         }
 
-        // 경로 뒤에 ?이름=값&이름=값으로 두 수를 붙인다
-        string url = $"{_baseUrl}/calculate/{operation}?number1={number1}&number2={number2}";
+        // 결과를 네트워크로 받아온 뒤 화면 글자에 넣는다
+        string result = await GetCalculate(number1, number2, type);
+        _resultText.text = result;
+    }
 
-        // 주소로 GET 요청을 만들고, 응답이 올 때까지 기다린다
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-        yield return request.SendWebRequest();
+    private async Task<string> GetCalculate(int number1, int number2, OperationType type)
+    {
+        // Add → add처럼 연산 이름을 경로로, 두 수를 쿼리 매개변수로 붙인다
+        string finalUrl = $"{_url}/{type.ToString().ToLower()}?number1={number1}&number2={number2}";
 
-        // 실패했으면 상태 코드와 서버가 보낸 본문을 화면에 보여주고 끝낸다
+        // 주소로 GET 요청을 만들고, 응답이 올 때까지 비동기로 기다린다
+        using UnityWebRequest request = UnityWebRequest.Get(finalUrl);
+        await request.SendWebRequest();
+
+        // 실패했으면 상태 코드와 서버가 보낸 본문을 결과 글자로 돌려준다
         if (request.result != UnityWebRequest.Result.Success)
         {
-            _resultText.text = $"계산하지 못했습니다: {request.responseCode}, {request.downloadHandler.text}";
-            yield break;
+            return $"계산하지 못했습니다: {request.responseCode}, {request.downloadHandler.text}";
         }
 
-        // 받은 JSON 글자를 그대로 결과 텍스트에 보여준다
-        _resultText.text = request.downloadHandler.text;
+        // 받은 JSON 글자를 그대로 돌려준다
+        return request.downloadHandler.text;
     }
 }
