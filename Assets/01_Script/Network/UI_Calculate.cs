@@ -1,7 +1,7 @@
-using System.Threading.Tasks;
+using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Networking;
 using UnityEngine.UI;
 
 // 입력창의 두 수와 누른 버튼의 연산을 서버에 보내고, 계산 결과를 화면에 보여주는 계산기 UI
@@ -15,8 +15,6 @@ public class UI_Calculate : MonoBehaviour
         Mul,
         Div
     }
-
-    [SerializeField] private string _url = "http://127.0.0.1:8000/calculate";
 
     [SerializeField] private TMP_InputField _number1Input;
     [SerializeField] private TMP_InputField _number2Input;
@@ -44,34 +42,30 @@ public class UI_Calculate : MonoBehaviour
             return;
         }
 
-        // 결과를 네트워크로 받아온 뒤 화면 글자에 넣는다
-        string result = await GetCalculate(number1, number2, type);
-        // 실패 안내(JSON이 아닌 글자)가 섞여 오므로 JSON일 때만 숫자를 꺼낸다
-        if (result.StartsWith("{"))
+        // 서버의 답을 받아 온다
+        ServerResponse response = await GetCalculateAsync(number1, number2, type);
+
+        // 실패했으면 상태 코드와 서버가 보낸 본문을 보여 준다
+        if (!response.IsSuccess)
         {
-            // JSON 글자를 CalculateResult 객체로 바꿔 숫자만 화면에 넣는다
-            result = JsonUtility.FromJson<CalculateResult>(result).result.ToString();
+            _resultText.text = $"계산하지 못했습니다: {response.StatusCode}, {response.Body}";
+            return;
         }
 
-        _resultText.text = result;
+        // JSON 글자를 CalculateResult 객체로 바꿔 숫자만 화면에 넣는다
+        _resultText.text = JsonUtility.FromJson<CalculateResult>(response.Body).result.ToString();
     }
 
-    private async Task<string> GetCalculate(int number1, int number2, OperationType type)
+    private UniTask<ServerResponse> GetCalculateAsync(int number1, int number2, OperationType type)
     {
-        // Add → add처럼 연산 이름을 경로로, 두 수를 쿼리 매개변수로 붙인다
-        string finalUrl = $"{_url}/{type.ToString().ToLower()}?number1={number1}&number2={number2}";
-
-        // 주소로 GET 요청을 만들고, 응답이 올 때까지 비동기로 기다린다
-        using UnityWebRequest request = UnityWebRequest.Get(finalUrl);
-        await request.SendWebRequest();
-
-        // 실패했으면 상태 코드와 서버가 보낸 본문을 결과 글자로 돌려준다
-        if (request.result != UnityWebRequest.Result.Success)
+        // 두 수는 쿼리 매개변수로 보낸다
+        Dictionary<string, string> parameters = new Dictionary<string, string>
         {
-            return $"계산하지 못했습니다: {request.responseCode}, {request.downloadHandler.text}";
-        }
+            { "number1", number1.ToString() },
+            { "number2", number2.ToString() }
+        };
 
-        // 받은 JSON 글자를 그대로 돌려준다
-        return request.downloadHandler.text;
+        // Add → add처럼 연산 이름을 경로로 쓴다
+        return ServerApi.GetAsync($"/calculate/{type.ToString().ToLowerInvariant()}", parameters);
     }
 }
