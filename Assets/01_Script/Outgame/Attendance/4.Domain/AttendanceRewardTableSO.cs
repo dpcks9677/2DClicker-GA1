@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 일차별 출석 보상 목록을 들고 있는 기획 값 표 ScriptableObject.
 [CreateAssetMenu(fileName = "AttendanceRewardTable", menuName = "CapybaraClicker/Attendance Reward Table")]
-public class AttendanceRewardTableSO : ScriptableObject
+public class AttendanceRewardTableSO : ScriptableObject, IAttendanceRewardTable
 {
     [SerializeField] private List<AttendanceReward> _rewards = new List<AttendanceReward>();
 

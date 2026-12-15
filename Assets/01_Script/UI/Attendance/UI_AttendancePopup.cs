@@ -98,6 +98,12 @@ public class UI_AttendancePopup : MonoBehaviour
 
     private void Refresh()
     {
+        // 보상 표를 아직 못 받았으면 그리지 않는다. 받으면 변경 이벤트로 다시 온다.
+        if (!AttendanceManager.Instance.IsRewardLoaded)
+        {
+            return;
+        }
+
         // 칸을 그릴 값을 읽는다.
         int checkedCount = AttendanceManager.Instance.CheckedCount;
         int? claimableDay = AttendanceManager.Instance.ClaimableDay;

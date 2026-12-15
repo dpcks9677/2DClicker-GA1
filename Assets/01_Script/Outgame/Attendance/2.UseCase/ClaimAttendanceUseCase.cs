@@ -3,8 +3,8 @@ public class ClaimAttendanceUseCase
 {
     public bool CanExecute()
     {
-        // 오늘 아직 받지 않았으면 받을 수 있다.
-        return AttendanceManager.Instance.CanClaim;
+        // 보상 표를 받았고 오늘 아직 받지 않았으면 받을 수 있다.
+        return AttendanceManager.Instance.IsRewardLoaded && AttendanceManager.Instance.CanClaim;
     }
 
     // 오늘 보상을 받아 지급한다. 받았으면 true다.

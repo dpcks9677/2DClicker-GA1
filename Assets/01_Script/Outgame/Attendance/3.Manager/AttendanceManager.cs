@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.Serialization;
 using UnityEngine.SceneManagement;
 
 // 출석 상태를 들고, 오늘 날짜로 계산한 값을 내어 주는 싱글톤 클래스.
@@ -8,7 +11,15 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
 
-    [SerializeField] private AttendanceRewardTableSO _rewardTable;
+    // 에셋 표. 넣어 두면 서버에서 받기 전과 서버가 실패했을 때 이 표를 쓴다.
+    // 씬에 이미 연결된 값이 끊기지 않도록 옛 필드 이름을 남긴다.
+    [FormerlySerializedAs("_rewardTable")]
+    [SerializeField] private AttendanceRewardTableSO _rewardTableAsset;
+
+    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance";
+
+    // 지금 쓰는 보상 표. 에셋이나 서버 중 하나가 준비되기 전에는 null이다.
+    private IAttendanceRewardTable _rewardTable;
 
     private Attendance _attendance;
     private IDateProvider _dateProvider;
@@ -26,6 +37,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     public int? ClaimableDay => _attendance.GetClaimableDay(_dateProvider.Today);
 
     public int CheckedCount => _attendance.GetCheckedCount(_dateProvider.Today);
+
+    // 보상 표가 준비됐는가(에셋이거나 서버에서 받아 검사를 마친 표).
+    public bool IsRewardLoaded => _rewardTable != null;
 
     public Currency GetReward(int day)
     {
@@ -53,16 +67,16 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     protected override void OnAwake()
     {
-        // 보상 표가 연결되지 않았거나 값이 틀리면 시작할 때 알린다.
-        if (_rewardTable == null)
+        // 에셋 표가 있으면 값이 틀렸을 때 시작할 때 알리고, 맞으면 먼저 쓴다.
+        if (_rewardTableAsset != null)
         {
-            throw new InvalidOperationException("AttendanceRewardTableSO가 연결되지 않았습니다.");
-        }
+            IReadOnlyList<string> errors = _rewardTableAsset.Validate();
+            if (errors.Count > 0)
+            {
+                throw new InvalidOperationException("출석 보상 표가 잘못됐습니다.\n" + string.Join("\n", errors));
+            }
 
-        IReadOnlyList<string> errors = _rewardTable.Validate();
-        if (errors.Count > 0)
-        {
-            throw new InvalidOperationException("출석 보상 표가 잘못됐습니다.\n" + string.Join("\n", errors));
+            _rewardTable = _rewardTableAsset;
         }
 
         // 날짜는 기기 시계에서 읽는다.
@@ -85,6 +99,37 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         _repository = new PlayerPrefsAttendanceRepository(account.Email);
         _attendance = _repository.Load();
         _wasClaimable = CanClaim;
+
+        // 보상 표는 서버에서도 받는다. 기다리지 않고 받는 대로 에셋 표를 바꿔 쓴다.
+        LoadRewardTableAsync().Forget();
+    }
+
+    private async UniTaskVoid LoadRewardTableAsync()
+    {
+        // 서버에 보상 표를 요청한다. 실패하면 오류를 남기고 지금 표를 그대로 둔다(에셋이 없으면 비어 있다).
+        using UnityWebRequest request = UnityWebRequest.Get(_rewardTableUrl);
+        try
+        {
+            await request.SendWebRequest().WithCancellation(this.GetCancellationTokenOnDestroy());
+        }
+        catch (UnityWebRequestException exception)
+        {
+            Debug.LogError($"출석 보상 표를 받지 못했습니다: {exception.Result}, {exception.Error}");
+            return;
+        }
+
+        // 받은 JSON을 표로 바꾸고, 값이 틀리면 오류를 남기고 쓰지 않는다.
+        AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>(request.downloadHandler.text);
+        IReadOnlyList<string> errors = table.Validate();
+        if (errors.Count > 0)
+        {
+            Debug.LogError("출석 보상 표가 잘못됐습니다.\n" + string.Join("\n", errors));
+            return;
+        }
+
+        // 표를 채우고 화면이 다시 그리도록 알린다.
+        _rewardTable = table;
+        OnAttendanceChanged?.Invoke(_attendance);
     }
 
     private void OnApplicationFocus(bool hasFocus)
