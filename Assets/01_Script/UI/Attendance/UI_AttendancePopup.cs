@@ -3,141 +3,109 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 출석 창의 7칸 상태와 보상 글, 메시지, 수령 버튼 활성 여부를 그리고 창을 여닫는 UI 클래스.
+// 7칸에 보상을 채워 보여 주고, CloseButton으로 닫히는 출석 창
 public class UI_AttendancePopup : MonoBehaviour
 {
-    private const string ClaimableMessage = "오늘 출석 보상을 받으세요.";
-    private const string ClaimedMessage = "오늘 보상을 받았어요. 내일 또 오세요!";
-
-    // 이번에 넣지 않는 수령 연출의 오브젝트 이름. 프리팹에 켜진 채로 있다.
-    private static readonly string[] EffectNames = { "Confetti", "Sparkle", "FxSparkle", "FxGlow", "FxRays" };
-
-    // Slot1부터 Slot7까지 순서대로 넣는다.
-    [SerializeField] private Transform[] _slots;
-    [SerializeField] private TextMeshProUGUI _messageText;
-    [SerializeField] private Button _claimButton;
     [SerializeField] private Button _closeButton;
+    [SerializeField] private Button _claimButton;
+    [SerializeField] private TextMeshProUGUI _messageText;
+    [SerializeField] private UI_AttendanceSlot[] _slots;
     [SerializeField] private Sprite _goldIcon;
     [SerializeField] private Sprite _gemIcon;
 
-    private readonly ClaimAttendanceUseCase _claimUseCase = new ClaimAttendanceUseCase();
+    // 출석 기록과 재화 지급을 묶은 유스케이스
+    private readonly ClaimAttendanceUseCase _claimAttendanceUseCase = new ClaimAttendanceUseCase();
 
-    private void Awake()
-    {
-        // 수령 연출 오브젝트를 모두 끈다.
-        foreach (Transform child in GetComponentsInChildren<Transform>(true))
-        {
-            if (Array.IndexOf(EffectNames, child.name) >= 0)
-            {
-                child.gameObject.SetActive(false);
-            }
-        }
-
-        // Slot2의 Day 글은 프리팹에 「오늘 칸」 견본(흰 글씨)으로 저장돼 있어 이웃 칸의 모양으로 맞춘다.
-        TextMeshProUGUI sample = _slots[2].Find("Day").GetComponent<TextMeshProUGUI>();
-        TextMeshProUGUI day2 = _slots[1].Find("Day").GetComponent<TextMeshProUGUI>();
-        day2.color = sample.color;
-        day2.fontSharedMaterial = sample.fontSharedMaterial;
-    }
-
-    private void OnEnable()
-    {
-        // 닫아 둔 사이 날짜가 바뀔 수 있어 열릴 때마다 다시 그린다. 매니저가 아직 없으면 Start에서 그린다.
-        if (AttendanceManager.Instance != null)
-        {
-            Refresh();
-        }
-    }
-
-    private void Start()
-    {
-        // 출석 변경 이벤트를 구독하고 수령 버튼과 닫기 버튼을 연결한다.
-        AttendanceManager.Instance.OnAttendanceChanged += OnAttendanceChanged;
-        _claimButton.onClick.AddListener(Claim);
-        _closeButton.onClick.AddListener(Close);
-
-        // 현재 상태로 한 번 그린다.
-        Refresh();
-    }
-
-    private void OnDestroy()
-    {
-        // 인스턴스가 이미 사라졌으면 해제할 것이 없다.
-        if (AttendanceManager.Instance == null)
-        {
-            return;
-        }
-
-        // 출석 변경 이벤트 구독을 해제한다.
-        AttendanceManager.Instance.OnAttendanceChanged -= OnAttendanceChanged;
-    }
-
+    // 창을 켠다 (꺼져 있어도 밖에서 부를 수 있다)
     public void Open()
     {
-        // 창을 연다. 다시 그리기는 OnEnable이 맡는다.
+        // 창 오브젝트를 켠다 (처음 켜질 때 Awake, 켜질 때마다 OnEnable이 불린다)
         gameObject.SetActive(true);
     }
 
-    public void Close()
+    // 칸 수를 확인하고 닫기·수령 버튼을 연결한다
+    private void Awake()
     {
-        // 창을 닫는다.
-        gameObject.SetActive(false);
-    }
-
-    private void Claim()
-    {
-        // 수령을 맡긴다. 결과는 변경 이벤트로 다시 그린다.
-        _claimUseCase.Execute();
-    }
-
-    private void OnAttendanceChanged(IReadOnlyAttendance attendance)
-    {
-        // 출석 상태가 바뀌면 현재 값으로 다시 그린다.
-        Refresh();
-    }
-
-    private void Refresh()
-    {
-        // 보상 표를 아직 못 받았으면 그리지 않는다. 받으면 변경 이벤트로 다시 온다.
-        if (!AttendanceManager.Instance.IsRewardLoaded)
+        // 칸이 한 바퀴의 칸 수만큼 연결돼 있어야 한다
+        int count = _slots == null ? 0 : _slots.Length;
+        if (count != Attendance.DayCount)
         {
-            return;
+            throw new InvalidOperationException($"출석 칸은 {Attendance.DayCount}개가 연결돼야 합니다: {count}개");
         }
 
-        // 칸을 그릴 값을 읽는다.
-        int checkedCount = AttendanceManager.Instance.CheckedCount;
-        int? claimableDay = AttendanceManager.Instance.ClaimableDay;
+        // 닫기 버튼을 누르면 창을 끄도록 연결한다
+        _closeButton.onClick.AddListener(Close);
 
-        // 7칸을 차례로 그린다.
+        // 수령 버튼을 누르면 보상을 받도록 연결한다
+        _claimButton.onClick.AddListener(OnClaimButtonClicked);
+    }
+
+    // OnAttendanceChanged를 구독한다
+    private void Start()
+    {
+        // 출석이 바뀌면 다시 그리도록 매니저 이벤트를 구독한다
+        AttendanceManager.Instance.OnAttendanceChanged += OnAttendanceChanged;
+    }
+
+    // OnAttendanceChanged 구독을 해제한다
+    private void OnDestroy()
+    {
+        // 매니저가 남아 있으면 구독을 해제한다
+        if (AttendanceManager.Instance != null)
+        {
+            AttendanceManager.Instance.OnAttendanceChanged -= OnAttendanceChanged;
+        }
+    }
+
+    // 7칸의 보상과 상태, ClaimButton, MessageText를 다시 그린다
+    private void Refresh()
+    {
+        // 매니저에서 출석을 읽는다
+        IReadOnlyAttendance attendance = AttendanceManager.Instance.Get();
+
+        // 칸마다 일차, 보상, 재화 아이콘을 채우고 오늘 기준 상태를 적용한다
         for (int i = 0; i < _slots.Length; i++)
         {
             int day = i + 1;
-            RefreshSlot(_slots[i], day, day <= checkedCount, claimableDay == day);
+            Currency reward = attendance.GetReward(day);
+            Sprite icon = reward.Type == CurrencyType.Gold ? _goldIcon : _gemIcon;
+            _slots[i].Bind(day, reward, icon);
+            _slots[i].SetState(AttendanceManager.Instance.GetSlotState(day));
         }
 
-        // 받을 수 있는지에 따라 메시지와 수령 버튼을 맞춘다.
-        bool canClaim = _claimUseCase.CanExecute();
-        _messageText.text = canClaim ? ClaimableMessage : ClaimedMessage;
+        // 받을 수 있을 때만 수령 버튼을 누를 수 있다
+        bool canClaim = _claimAttendanceUseCase.CanExecute();
         _claimButton.interactable = canClaim;
+
+        // 상태에 맞는 안내 문구를 적는다
+        _messageText.text = canClaim ? "오늘 출석 보상을 받으세요." : "내일 다시 와 주세요.";
     }
 
-    private void RefreshSlot(Transform slot, int day, bool isChecked, bool isReady)
+    // ClaimButton을 눌렀을 때 ClaimAttendanceUseCase를 실행한다
+    private void OnClaimButtonClicked()
     {
-        // 보상 표에서 이 칸의 보상을 읽는다.
-        Currency reward = AttendanceManager.Instance.GetReward(day);
-        bool isGold = reward.Type == CurrencyType.Gold;
+        // 유스케이스를 실행한다 (성공하면 OnAttendanceChanged로 다시 그려진다)
+        _claimAttendanceUseCase.Execute();
+    }
 
-        // Day는 Amount로 이어지는 글(Linked)이라 두 줄을 Day에 적으면 둘째 줄이 Amount 자리에 그려진다.
-        string unit = isGold ? "골드" : "젬";
-        slot.Find("Day").GetComponent<TextMeshProUGUI>().text = $"{day}일차\n+{reward.ToFormattedString()} {unit}";
+    // 출석이 바뀌었을 때 다시 그린다
+    private void OnAttendanceChanged(IReadOnlyAttendance attendance)
+    {
+        // 바뀐 출석에 맞게 다시 그린다
+        Refresh();
+    }
 
-        // 보상 종류의 그림으로 바꾼다. 프리팹의 Slot1 동전만 흐리게 저장돼 있어 색을 되돌린다.
-        Image coin = slot.Find("Coin").GetComponent<Image>();
-        coin.sprite = isGold ? _goldIcon : _gemIcon;
-        coin.color = Color.white;
+    // 켜질 때마다 7칸과 버튼·메시지를 다시 그린다
+    private void OnEnable()
+    {
+        // 칸 상태와 버튼, 메시지를 다시 그린다
+        Refresh();
+    }
 
-        // 오늘 받을 칸은 Highlight, 받은 칸은 Check를 켠다.
-        slot.Find("Highlight").gameObject.SetActive(isReady);
-        slot.Find("Check").gameObject.SetActive(isChecked);
+    // 창을 끈다
+    private void Close()
+    {
+        // 창 오브젝트를 끈다
+        gameObject.SetActive(false);
     }
 }

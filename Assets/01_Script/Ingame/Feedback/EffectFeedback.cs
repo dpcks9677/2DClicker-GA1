@@ -1,36 +1,34 @@
 using UnityEngine;
 
-// 손으로 누른 자리에 Inspector에서 고른 이펙트 프리팹을 띄우는 연출 컴포넌트.
+// 클릭한 자리에 팩토리로 파티클 이펙트를 꺼내 재생하는 피드백
 public class EffectFeedback : MonoBehaviour, IFeedback
 {
     [Header("참조")]
-    [SerializeField] private GameObject _effectPrefab;
+    [SerializeField] private ParticleSystem _effectPrefab;
 
-    private void Awake()
+    [Header("조절값")]
+    [SerializeField] private float _zPosition = 0f;
+
+    public void Play(ClickInfo clickInfo)
     {
-        // 필수 프리팹 칸이 비어 있으면 시작할 때 알린다.
+        // 1. 프리팹이 비어 있으면 조용히 넘기지 않고 알린다
         if (_effectPrefab == null)
         {
-            Debug.LogError("EffectFeedback: 이펙트 프리팹이 연결되지 않았다.", this);
-        }
-    }
-
-    public void PlayFeedback(ClickInfo clickInfo)
-    {
-        // 손으로 누른 클릭이 아니면 이펙트를 띄우지 않는다.
-        if (clickInfo.ClickType != ClickType.Manual)
-        {
+            Debug.LogError("EffectFeedback: 파티클 이펙트 프리팹이 연결되지 않았습니다.", this);
             return;
         }
 
-        // 프리팹이 없으면 만들 수 없으니 오류를 남기고 끝낸다.
-        if (_effectPrefab == null)
-        {
-            Debug.LogError("EffectFeedback: 이펙트 프리팹이 없어 이펙트를 띄우지 못했다.", this);
-            return;
-        }
+        // 2. 맞은 자리에 이펙트를 꺼낸다
+        Vector3 position = new Vector3(clickInfo.HitPosition.x, clickInfo.HitPosition.y, _zPosition);
+        ParticleSystem effect = ObjectFactory.Create(_effectPrefab, position);
 
-        // 누른 자리에 이펙트를 만든다. 재생과 삭제는 프리팹이 스스로 한다.
-        Instantiate(_effectPrefab, clickInfo.HitPosition, _effectPrefab.transform.rotation);
+        // 3. 재사용된 파티클이 이전 재생 흔적 없이 처음부터 재생되게 한다
+        effect.Clear();
+        effect.Play();
+
+        // 4. 재생이 끝날 즈음 팩토리로 반납한다
+        ParticleSystem.MainModule main = effect.main;
+        float lifetime = main.duration + main.startLifetime.constantMax;
+        ObjectFactory.Release(effect, lifetime);
     }
 }

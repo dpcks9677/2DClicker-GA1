@@ -1,64 +1,54 @@
 using System;
 using System.Globalization;
 
-// 큰 숫자를 1.50K, 2.30M처럼 줄여 적는 확장 메서드 모음.
+// 큰 숫자를 1.50K, 2.30M처럼 줄여 적는 double 확장 메서드 모음
 public static class NumberExtension
 {
-    // 1000 단위마다 붙이는 접미사. 0번은 단위 없음.
-    private static readonly string[] Suffixes =
-    {
-        "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"
-    };
-
-    private const double Unit = 1000d;
+    // 1,000마다 붙는 단위 (첫 칸은 단위 없음)
+    private static readonly string[] Units = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" };
 
     public static string ToFormattedString(this double value)
     {
-        // 1000 미만은 소수 없이 그대로 적는다.
-        if (value < Unit)
+        // 1. 반올림해도 1,000 미만이면 소수 없이 그대로 적는다
+        if (Math.Abs(Math.Round(value, MidpointRounding.AwayFromZero)) < 1000d)
         {
-            return Math.Truncate(value).ToString("0", CultureInfo.InvariantCulture);
+            return Math.Round(value, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture);
         }
 
-        // 1000 미만이 될 때까지 나누며 단위를 올린다.
-        int tier = 0;
+        // 2. 1,000씩 나누며 단위를 올린다
+        int unitIndex = 0;
         double scaled = value;
-        while (scaled >= Unit && tier < Suffixes.Length - 1)
+        while (Math.Abs(scaled) >= 1000d && unitIndex < Units.Length - 1)
         {
-            scaled /= Unit;
-            tier++;
+            scaled /= 1000d;
+            unitIndex++;
         }
 
-        // 자릿수 규칙대로 반올림하고, 1000이 되면 다음 단위로 올린다.
-        double rounded = RoundByDigits(scaled);
-        if (rounded >= Unit && tier < Suffixes.Length - 1)
+        // 3. 자릿수에 맞게 반올림하고, 1000이 되면 다음 단위로 올린다
+        double rounded = Math.Round(scaled, GetDecimals(scaled), MidpointRounding.AwayFromZero);
+        if (Math.Abs(rounded) >= 1000d && unitIndex < Units.Length - 1)
         {
-            rounded /= Unit;
-            tier++;
+            scaled /= 1000d;
+            unitIndex++;
+            rounded = Math.Round(scaled, GetDecimals(scaled), MidpointRounding.AwayFromZero);
         }
 
-        // 반올림 뒤의 크기로 소수 자릿수를 다시 정해 문자열로 만든다.
-        int digits = GetDigits(rounded);
-        string number = rounded.ToString("F" + digits, CultureInfo.InvariantCulture);
+        // 4. 반올림으로 자릿수가 바뀐 경우를 반영해 소수 자릿수를 정한다
+        int decimals = GetDecimals(rounded);
 
-        // 숫자 뒤에 단위를 붙인다.
-        return number + Suffixes[tier];
+        // 5. 마침표 소수점으로 적고 단위를 붙인다
+        return rounded.ToString("F" + decimals, CultureInfo.InvariantCulture) + Units[unitIndex];
     }
 
-    // 값 크기에 맞는 소수 자릿수를 돌려준다(100 이상 0, 10 이상 1, 그 아래 2).
-    private static int GetDigits(double scaled)
+    // 100 이상 0자리, 10 이상 1자리, 그 아래 2자리
+    private static int GetDecimals(double scaled)
     {
-        if (scaled >= 100d)
+        double abs = Math.Abs(scaled);
+        if (abs >= 100d)
         {
             return 0;
         }
 
-        return scaled >= 10d ? 1 : 2;
-    }
-
-    // 소수 자릿수 규칙대로 반올림한다.
-    private static double RoundByDigits(double scaled)
-    {
-        return Math.Round(scaled, GetDigits(scaled), MidpointRounding.AwayFromZero);
+        return abs >= 10d ? 1 : 2;
     }
 }

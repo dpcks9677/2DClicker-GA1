@@ -1299,8 +1299,8 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 6
-  m_linkedTextComponent: {fileID: 359870961559218974}
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
@@ -1446,6 +1446,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7330528710102893533}
+  - component: {fileID: 893587106094115285}
   m_Layer: 5
   m_Name: Slot7
   m_TagString: Untagged
@@ -1481,6 +1482,27 @@ RectTransform:
   m_AnchoredPosition: {x: 3.5, y: -412.5}
   m_SizeDelta: {x: 918, y: 435}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &893587106094115285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2443596326630679914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c07fec4f5a58f54f8eb4e06e217d125, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 600894702136194796}
+  _amountText: {fileID: 4211521221772222666}
+  _coinImage: {fileID: 2658802494499777655}
+  _doneCover: {fileID: 3180888071232834133}
+  _check: {fileID: 2515634476213366687}
+  _checkIcon: {fileID: 5243079511635986155}
+  _readyBg: {fileID: 3354528323810857198}
+  _highlight: {fileID: 8337093536027162986}
+  _sparkle: {fileID: 4835706894885321825}
 --- !u!1 &2480922812994164041
 GameObject:
   m_ObjectHideFlags: 0
@@ -1592,8 +1614,8 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 6
-  m_linkedTextComponent: {fileID: 4152535731175510879}
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
@@ -1766,8 +1788,8 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 6
-  m_linkedTextComponent: {fileID: 4064046890535654754}
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
@@ -2402,6 +2424,7 @@ GameObject:
   - component: {fileID: 8324287007006334436}
   - component: {fileID: 4675222962952748404}
   - component: {fileID: 6564951082870985388}
+  - component: {fileID: 853917877998094283}
   m_Layer: 5
   m_Name: Slot4
   m_TagString: Untagged
@@ -2471,6 +2494,27 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &853917877998094283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3495211225285090172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c07fec4f5a58f54f8eb4e06e217d125, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 5696685657750261717}
+  _amountText: {fileID: 5645574717779706162}
+  _coinImage: {fileID: 8393790245787680398}
+  _doneCover: {fileID: 3505399480894342143}
+  _check: {fileID: 3545960024375413545}
+  _checkIcon: {fileID: 586883207864240009}
+  _readyBg: {fileID: 8145860278890285090}
+  _highlight: {fileID: 227786356711267829}
+  _sparkle: {fileID: 5644967229465057577}
 --- !u!1 &3505399480894342143
 GameObject:
   m_ObjectHideFlags: 0
@@ -2846,7 +2890,7 @@ MonoBehaviour:
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 5696685657750261717}
+  parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
@@ -3031,6 +3075,7 @@ GameObject:
   - component: {fileID: 8931907678055906709}
   - component: {fileID: 5228950591066348805}
   - component: {fileID: 6010661055633519325}
+  - component: {fileID: 1506567566811065009}
   m_Layer: 5
   m_Name: Slot6
   m_TagString: Untagged
@@ -3100,6 +3145,27 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1506567566811065009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4102832377368902413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c07fec4f5a58f54f8eb4e06e217d125, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 5152114898840088484}
+  _amountText: {fileID: 5055378624899162435}
+  _coinImage: {fileID: 8939073075916840703}
+  _doneCover: {fileID: 7462613060015558052}
+  _check: {fileID: 4529991664441290956}
+  _checkIcon: {fileID: 2275469939677479952}
+  _readyBg: {fileID: 961034680065276937}
+  _highlight: {fileID: 8036426712072092748}
+  _sparkle: {fileID: 3573382806004733082}
 --- !u!1 &4228153180196696965
 GameObject:
   m_ObjectHideFlags: 0
@@ -3211,8 +3277,8 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 6
-  m_linkedTextComponent: {fileID: 2405957881308689811}
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
@@ -3425,7 +3491,7 @@ MonoBehaviour:
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 5152114898840088484}
+  parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
@@ -3861,7 +3927,7 @@ MonoBehaviour:
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 4104864038209363384}
+  parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
@@ -4039,7 +4105,7 @@ MonoBehaviour:
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 4121295287224589189}
+  parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
@@ -4074,6 +4140,7 @@ GameObject:
   - component: {fileID: 412844332996102580}
   - component: {fileID: 3953812845598812452}
   - component: {fileID: 3252757181175449340}
+  - component: {fileID: 2227986306615057223}
   m_Layer: 5
   m_Name: Slot5
   m_TagString: Untagged
@@ -4143,6 +4210,27 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2227986306615057223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5097517606048649004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c07fec4f5a58f54f8eb4e06e217d125, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 4121295287224589189}
+  _amountText: {fileID: 4064046890535654754}
+  _coinImage: {fileID: 163187967821032158}
+  _doneCover: {fileID: 6533746633915063146}
+  _check: {fileID: 491571072753483435}
+  _checkIcon: {fileID: 7108209138975505587}
+  _readyBg: {fileID: 7876190362890076811}
+  _highlight: {fileID: 2710947669530066531}
+  _sparkle: {fileID: 8200590151696863296}
 --- !u!1 &5150048018684807441
 GameObject:
   m_ObjectHideFlags: 0
@@ -4154,6 +4242,7 @@ GameObject:
   - component: {fileID: 323159221560004489}
   - component: {fileID: 3970032988119822105}
   - component: {fileID: 3234355626950623425}
+  - component: {fileID: 7393262483730908100}
   m_Layer: 5
   m_Name: Slot3
   m_TagString: Untagged
@@ -4223,6 +4312,27 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7393262483730908100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5150048018684807441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c07fec4f5a58f54f8eb4e06e217d125, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 4104864038209363384}
+  _amountText: {fileID: 4152535731175510879}
+  _coinImage: {fileID: 253717487247092963}
+  _doneCover: {fileID: 4283540857134667571}
+  _check: {fileID: 6962033446622048323}
+  _checkIcon: {fileID: 316528593705025536}
+  _readyBg: {fileID: 1334904362845152736}
+  _highlight: {fileID: 5577494708770463356}
+  _sparkle: {fileID: 3048510184261023531}
 --- !u!1 &5243079511635986155
 GameObject:
   m_ObjectHideFlags: 0
@@ -4821,8 +4931,8 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 6
-  m_linkedTextComponent: {fileID: 5645574717779706162}
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
@@ -5110,7 +5220,7 @@ MonoBehaviour:
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 2320480623612885876}
+  parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
@@ -5245,8 +5355,8 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 6
-  m_linkedTextComponent: {fileID: 5055378624899162435}
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
@@ -5382,8 +5492,8 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 6
-  m_linkedTextComponent: {fileID: 4211521221772222666}
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
@@ -5419,6 +5529,7 @@ GameObject:
   - component: {fileID: 2071514354529347909}
   - component: {fileID: 3448362287668595157}
   - component: {fileID: 3756518324491281933}
+  - component: {fileID: 5711069236261237459}
   m_Layer: 5
   m_Name: Slot2
   m_TagString: Untagged
@@ -5488,6 +5599,27 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5711069236261237459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6898333401586626525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c07fec4f5a58f54f8eb4e06e217d125, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 2320480623612885876}
+  _amountText: {fileID: 2405957881308689811}
+  _coinImage: {fileID: 1965269801438480943}
+  _doneCover: {fileID: 382909701115992128}
+  _check: {fileID: 1249242409777110732}
+  _checkIcon: {fileID: 1181217912650833535}
+  _readyBg: {fileID: 3654192223735872200}
+  _highlight: {fileID: 4766812194821520756}
+  _sparkle: {fileID: 8334346017742702998}
 --- !u!1 &6922429960797393624
 GameObject:
   m_ObjectHideFlags: 0
@@ -5759,7 +5891,7 @@ MonoBehaviour:
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 600894702136194796}
+  parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
@@ -6420,6 +6552,7 @@ GameObject:
   - component: {fileID: 6555435311205323716}
   - component: {fileID: 544974609598419198}
   - component: {fileID: 3925491406528244890}
+  - component: {fileID: 2768693144076979803}
   m_Layer: 5
   m_Name: UI_AttendancePopup
   m_TagString: Untagged
@@ -6526,6 +6659,31 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2768693144076979803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8160099125596828435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aff7a0d31829374395b4a02d2250bdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendancePopup
+  _closeButton: {fileID: 7265999942549944037}
+  _claimButton: {fileID: 1803354095880356334}
+  _messageText: {fileID: 5418394000826805190}
+  _slots:
+  - {fileID: 5017886199215613013}
+  - {fileID: 5711069236261237459}
+  - {fileID: 7393262483730908100}
+  - {fileID: 853917877998094283}
+  - {fileID: 2227986306615057223}
+  - {fileID: 1506567566811065009}
+  - {fileID: 893587106094115285}
+  _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
 --- !u!1 &8200590151696863296
 GameObject:
   m_ObjectHideFlags: 0
@@ -6901,7 +7059,7 @@ MonoBehaviour:
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 407902994095203833}
+  parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
@@ -6936,6 +7094,7 @@ GameObject:
   - component: {fileID: 4116947692051740616}
   - component: {fileID: 740317068113778520}
   - component: {fileID: 1278174342618806400}
+  - component: {fileID: 5017886199215613013}
   m_Layer: 5
   m_Name: Slot1
   m_TagString: Untagged
@@ -7005,3 +7164,24 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5017886199215613013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8801974204687446352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c07fec4f5a58f54f8eb4e06e217d125, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 407902994095203833}
+  _amountText: {fileID: 359870961559218974}
+  _coinImage: {fileID: 4529252545050743970}
+  _doneCover: {fileID: 5658337139054362130}
+  _check: {fileID: 3302908021246154972}
+  _checkIcon: {fileID: 5755191890213515924}
+  _readyBg: {fileID: 53355879365892429}
+  _highlight: {fileID: 2345904187171976887}
+  _sparkle: {fileID: 5704106845375050844}

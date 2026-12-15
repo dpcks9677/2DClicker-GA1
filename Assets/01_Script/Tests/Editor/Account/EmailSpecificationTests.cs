@@ -17,7 +17,7 @@ public class EmailSpecificationTests
     }
 
     [Test]
-    public void 앞뒤_공백과_대문자가_섞여_있으면_통과한다()
+    public void 앞뒤_공백과_대문자가_섞여도_통과한다()
     {
         // 준비: 명세를 만든다.
         EmailSpecification spec = new EmailSpecification();
@@ -30,7 +30,7 @@ public class EmailSpecificationTests
     }
 
     [Test]
-    public void 골뱅이가_없으면_막힌다()
+    public void 골뱅이가_없으면_통과하지_못한다()
     {
         // 준비: 명세를 만든다.
         EmailSpecification spec = new EmailSpecification();
@@ -38,12 +38,12 @@ public class EmailSpecificationTests
         // 실행: @가 없는 이메일을 묻는다.
         bool result = spec.IsSatisfiedBy("capyexample.com");
 
-        // 확인: 막혀야 한다.
+        // 확인: 통과하지 못해야 한다.
         Assert.That(result, Is.False);
     }
 
     [Test]
-    public void 도메인에_점이_없으면_막힌다()
+    public void 도메인에_점이_없으면_통과하지_못한다()
     {
         // 준비: 명세를 만든다.
         EmailSpecification spec = new EmailSpecification();
@@ -51,25 +51,25 @@ public class EmailSpecificationTests
         // 실행: 도메인에 점이 없는 이메일을 묻는다.
         bool result = spec.IsSatisfiedBy("capy@example");
 
-        // 확인: 막혀야 한다.
+        // 확인: 통과하지 못해야 한다.
         Assert.That(result, Is.False);
     }
 
     [Test]
-    public void 공백이_들어_있으면_막힌다()
+    public void 가운데_공백이_있으면_통과하지_못한다()
     {
         // 준비: 명세를 만든다.
         EmailSpecification spec = new EmailSpecification();
 
-        // 실행: 가운데에 공백이 든 이메일을 묻는다.
+        // 실행: 공백이 든 이메일을 묻는다.
         bool result = spec.IsSatisfiedBy("ca py@example.com");
 
-        // 확인: 막혀야 한다.
+        // 확인: 통과하지 못해야 한다.
         Assert.That(result, Is.False);
     }
 
     [Test]
-    public void Null이면_막힌다()
+    public void null이면_통과하지_못한다()
     {
         // 준비: 명세를 만든다.
         EmailSpecification spec = new EmailSpecification();
@@ -77,12 +77,12 @@ public class EmailSpecificationTests
         // 실행: null을 묻는다.
         bool result = spec.IsSatisfiedBy(null);
 
-        // 확인: 막혀야 한다.
+        // 확인: 통과하지 못해야 한다.
         Assert.That(result, Is.False);
     }
 
     [Test]
-    public void 빈_글자면_막힌다()
+    public void 빈_글자이면_통과하지_못한다()
     {
         // 준비: 명세를 만든다.
         EmailSpecification spec = new EmailSpecification();
@@ -90,7 +90,7 @@ public class EmailSpecificationTests
         // 실행: 빈 글자를 묻는다.
         bool result = spec.IsSatisfiedBy(string.Empty);
 
-        // 확인: 막혀야 한다.
+        // 확인: 통과하지 못해야 한다.
         Assert.That(result, Is.False);
     }
 }

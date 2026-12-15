@@ -4,174 +4,160 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 로그인 화면에서 이메일·비밀번호 입력과 로그인 버튼을 받고, 성공하면 로딩 화면을 보이며 GameScene을 여는 UI 클래스.
+// 로그인 화면에서 이메일·비밀번호 입력 칸과 안내 글, 로그인 버튼을 다루고, 성공하면 로딩 화면을 보이며 게임 씬을 여는 UI
 public class UI_Login : MonoBehaviour
 {
     private const string GameSceneName = "GameScene";
 
-    // Unity는 장면 불러오기를 0.9까지 진행한 뒤 활성화하므로 이 값으로 나눠 0~1로 맞춘다.
-    private const float LoadProgressMax = 0.9f;
-
-    [SerializeField] private TMP_InputField _emailInput;
-    [SerializeField] private TMP_InputField _passwordInput;
-    [SerializeField] private TextMeshProUGUI _messageText;
-    [SerializeField] private Button _loginButton;
+    // 슬라이더 막대가 끝까지 찬 값 (비동기 로딩의 progress는 씬이 켜지기 직전 0.9에서 멈춘다)
+    private const float LoadReadyProgress = 0.9f;
 
     [SerializeField] private GameObject _loginPanel;
     [SerializeField] private GameObject _loadingPanel;
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
+    [SerializeField] private TMP_InputField _emailInputField;
+    [SerializeField] private TMP_InputField _passwordInputField;
+    [SerializeField] private TextMeshProUGUI _messageText;
+    [SerializeField] private Button _loginButton;
 
+    // 가입과 로그인을 한 번에 처리하는 유스케이스
+    private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
+
+    // 이메일과 비밀번호가 지켜야 할 규칙
     private readonly ISpecification<string> _emailSpecification = new EmailSpecification();
     private readonly ISpecification<string> _passwordSpecification = new PasswordSpecification();
-    private readonly SignInOrSignUpUseCase _signInOrSignUpUseCase = new SignInOrSignUpUseCase();
 
+    // 게임 씬을 불러오는 중인지. 불러오는 동안 로그인 버튼을 또 눌러도 다시 불러오지 않게 한다.
     private bool _isLoading;
 
     private void Start()
     {
-        // 처음에는 안내 글을 비워 둔다.
+        // 처음에는 안내 글을 비워 두고, 로딩 화면은 꺼 두고, 입력 전이므로 로그인 버튼은 비활성화한다.
         _messageText.text = string.Empty;
-
-        // 로그인 화면을 보이고 로딩 화면은 숨긴다.
-        _loginPanel.SetActive(true);
         _loadingPanel.SetActive(false);
+        _loginButton.interactable = false;
 
-        // 로그인 버튼 클릭을 받을 함수를 연결한다.
+        // 두 칸의 글자가 바뀔 때마다 OnInputChanged를 부른다.
+        _emailInputField.onValueChanged.AddListener(OnInputChanged);
+        _passwordInputField.onValueChanged.AddListener(OnInputChanged);
+
+        // 로그인 버튼을 누르면 OnLoginButtonClicked를 부른다.
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
-
-        // 두 칸에 글자를 칠 때마다 검사하도록 연결한다.
-        _emailInput.onValueChanged.AddListener(OnInputChanged);
-        _passwordInput.onValueChanged.AddListener(OnInputChanged);
-
-        // 시작할 때 지금 글자로 안내 글과 버튼을 한 번 맞춘다.
-        RefreshValidation();
     }
 
     private void OnDestroy()
     {
-        // 로그인 버튼이 남아 있으면 클릭 연결을 끊는다.
-        if (_loginButton != null)
-        {
-            _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
-        }
-
-        // 이메일 칸이 남아 있으면 글자 변경 연결을 끊는다.
-        if (_emailInput != null)
-        {
-            _emailInput.onValueChanged.RemoveListener(OnInputChanged);
-        }
-
-        // 비밀번호 칸이 남아 있으면 글자 변경 연결을 끊는다.
-        if (_passwordInput != null)
-        {
-            _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
-        }
+        // 버튼과 입력 칸 구독을 해제한다.
+        _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+        _emailInputField.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInputField.onValueChanged.RemoveListener(OnInputChanged);
     }
 
-    private void OnInputChanged(string value)
+    private void OnInputChanged(string _)
     {
-        // 어느 칸이 바뀌든 두 칸을 다시 검사한다.
-        RefreshValidation();
-    }
-
-    private void RefreshValidation()
-    {
-        // 두 칸의 지금 글자를 읽는다.
-        string email = _emailInput.text;
-        string password = _passwordInput.text;
-
-        // 글자를 친 칸만 명세에 물어 틀린 곳의 안내문을 고른다(이메일을 먼저 본다).
-        if (!string.IsNullOrEmpty(email) && !_emailSpecification.IsSatisfiedBy(email))
-        {
-            _messageText.text = _emailSpecification.ErrorMessage;
-        }
-        else if (!string.IsNullOrEmpty(password) && !_passwordSpecification.IsSatisfiedBy(password))
-        {
-            _messageText.text = _passwordSpecification.ErrorMessage;
-        }
-        else
-        {
-            _messageText.text = string.Empty;
-        }
-
-        // 불러오는 중이 아니고 유스케이스가 할 수 있다고 할 때만 버튼을 누를 수 있게 한다.
-        _loginButton.interactable = !_isLoading && _signInOrSignUpUseCase.CanExecute(email, password);
-    }
-
-    private void OnLoginButtonClicked()
-    {
-        // 이미 GameScene을 불러오는 중이면 다시 하지 않는다.
+        // 게임 씬을 불러오는 중에는 화면을 바꾸지 않는다.
         if (_isLoading)
         {
             return;
         }
 
-        // 두 칸이 명세를 지키지 않으면 하지 않는다.
-        if (!_signInOrSignUpUseCase.CanExecute(_emailInput.text, _passwordInput.text))
+        // 이메일이 규칙을 어기면 이유를 보여 주고 로그인 버튼을 비활성화한다.
+        if (!_emailSpecification.IsSatisfiedBy(_emailInputField.text))
+        {
+            ShowInvalid(_emailSpecification.ErrorMessage);
+            return;
+        }
+
+        // 비밀번호가 규칙을 어기면 이유를 보여 주고 로그인 버튼을 비활성화한다.
+        if (!_passwordSpecification.IsSatisfiedBy(_passwordInputField.text))
+        {
+            ShowInvalid(_passwordSpecification.ErrorMessage);
+            return;
+        }
+
+        // 둘 다 규칙을 지키면 안내 글을 비우고 로그인 버튼을 활성화한다.
+        _messageText.text = string.Empty;
+        _loginButton.interactable = true;
+    }
+
+    private void ShowInvalid(string reason)
+    {
+        // 이유를 안내 글에 보여 주고 로그인 버튼을 비활성화한다.
+        _messageText.text = reason;
+        _loginButton.interactable = false;
+    }
+
+    private void OnLoginButtonClicked()
+    {
+        // 이미 게임 씬을 불러오는 중이면 아무것도 하지 않는다.
+        if (_isLoading)
         {
             return;
         }
 
         // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 한다.
-        AuthResult result = _signInOrSignUpUseCase.Execute(_emailInput.text, _passwordInput.text);
+        AuthResult result = _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
 
         // 실패하면 이유를 안내 글에 보여 주고 끝낸다.
         if (!result.IsSuccess)
         {
-            _messageText.text = ToFailMessage(result.FailReason);
+            _messageText.text = GetFailMessage(result.FailReason);
             return;
         }
 
-        // 성공하면 로그인한 이메일을 Console에 남긴다.
-        Debug.Log($"로그인 성공! {AccountManager.Instance.Email}");
+        // 성공하면 안내 글과 Console에 로그인한 이메일을 남긴다.
+        string message = $"로그인 성공! {AccountManager.Instance.Email}";
+        _messageText.text = message;
+        Debug.Log(message);
 
-        // 로딩 화면을 보이며 GameScene을 불러온다.
+        // 로딩 화면을 보이며 게임 씬을 불러온다.
         StartCoroutine(LoadGameSceneRoutine());
     }
 
     private IEnumerator LoadGameSceneRoutine()
     {
-        // 불러오는 중임을 표시하고 버튼을 막아 두 번 불러오지 않게 한다.
+        // 불러오는 중으로 표시해 두 번 불러오지 않게 하고, 로그인 화면 대신 로딩 화면을 보인다.
         _isLoading = true;
-        _loginButton.interactable = false;
-
-        // 로그인 화면을 끄고 로딩 화면을 켠다.
         _loginPanel.SetActive(false);
         _loadingPanel.SetActive(true);
+        ShowProgress(0f);
 
-        // 진행률을 0으로 맞춘다.
-        SetProgress(0f);
-
-        // GameScene을 비동기로 불러오기 시작한다.
+        // 게임 씬을 비동기로 불러오되, 진행률을 100%로 보여 주기 전에는 켜지지 않게 한다.
         AsyncOperation operation = SceneManager.LoadSceneAsync(GameSceneName);
+        operation.allowSceneActivation = false;
 
-        // 다 불러올 때까지 매 프레임 진행률을 그린다.
-        while (!operation.isDone)
+        // 불러오기가 끝나기 직전까지 진행률을 계속 보여 준다.
+        while (operation.progress < LoadReadyProgress)
         {
-            SetProgress(Mathf.Clamp01(operation.progress / LoadProgressMax));
+            ShowProgress(operation.progress / LoadReadyProgress);
             yield return null;
         }
+
+        // 100%를 한 프레임 보여 준 뒤 게임 씬을 켠다.
+        ShowProgress(1f);
+        yield return null;
+        operation.allowSceneActivation = true;
     }
 
-    private void SetProgress(float progress)
+    private void ShowProgress(float progress)
     {
-        // 슬라이더와 「72%」 같은 글자에 진행률을 그린다.
+        // 슬라이더와 「72%」 같은 글자에 진행률을 보인다.
         _progressSlider.value = progress;
         _progressText.text = $"{Mathf.RoundToInt(progress * 100f)}%";
     }
 
-    private static string ToFailMessage(AuthFailReason? reason)
+    private string GetFailMessage(AuthFailReason? failReason)
     {
-        // 실패 이유마다 화면에 보일 한국어 글을 고른다.
-        switch (reason)
+        // 실패 이유를 한국어 안내 글로 바꾼다.
+        switch (failReason)
         {
-            case AuthFailReason.EmailAlreadyExists:
-                return "이미 가입된 이메일입니다.";
             case AuthFailReason.AccountNotFound:
                 return "가입되지 않은 계정입니다.";
             case AuthFailReason.WrongPassword:
                 return "비밀번호가 맞지 않습니다.";
+            case AuthFailReason.EmailAlreadyExists:
+                return "이미 가입된 이메일입니다.";
             default:
                 return "로그인에 실패했습니다.";
         }

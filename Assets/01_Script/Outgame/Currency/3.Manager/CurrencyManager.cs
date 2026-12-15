@@ -1,100 +1,94 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 재화 종류별 잔액을 배열 하나에 들고 더하기와 빼기를 맡는 싱글톤 클래스.
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
+    // 매니저의 역할은 재화 데이터들을 관리(BREAD)
+    // B: Browse
+    // R: Read
+    // E: Edit
+    // A: Add
+    // D: Delete
+
     private const string LoginSceneName = "LoginScene";
 
     private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
 
-    // 잔액을 저장하고 불러오는 저장소.
+    // 잔액을 저장하고 불러오는 저장소 (어디에 저장하는지는 몰라도 된다)
     private ICurrencyRepository _repository;
 
-    // 잔액이 바뀔 때마다 바뀐 뒤의 잔액을 담아 한 번 호출되는 이벤트.
-    public event Action<Currency> OnCurrencyChanged;
+    public Currency Get(CurrencyType type) => _balances[(int)type];
 
-    protected override void OnAwake()
+
+    // 골드나 젬이 바뀌면 알린다 (매니저는 누가 듣는지 모른다)
+    public event Action OnCurrencyChanged;
+
+    protected override void Awake()
     {
-        // 로그인한 계정이 없으면(GameScene을 바로 플레이) 경고를 남기고 LoginScene을 연다.
-        AccountManager account = AccountManager.Instance;
-        if (account == null || !account.IsSignedIn)
-        {
-            Debug.LogWarning("로그인한 계정이 없어 LoginScene을 엽니다.");
-            SceneManager.LoadScene(LoginSceneName);
+        base.Awake();
 
-            // 씬이 바뀌기 전까지 다른 컴포넌트가 읽을 수 있게 0으로 채운다.
-            LoadBalances();
+        // 중복 인스턴스로 파괴될 객체라면 더 진행하지 않는다
+        if (Instance != this)
+        {
             return;
         }
 
-        // 로그인한 계정의 이메일로 저장소를 만든다.
-        _repository = new PlayerPrefsCurrencyRepository(account.Email);
-
-        // 저장된 잔액으로 배열을 채운다.
-        LoadBalances();
-    }
-
-    private void LoadBalances()
-    {
-        // 재화 종류마다 저장소에서 잔액을 불러와 배열에 넣는다. 저장소가 없으면 0을 넣는다.
-        for (int i = 0; i < _balances.Length; i++)
+        // 로그인한 이메일이 없으면(로그인 없이 GameScene을 바로 연 경우) 경고를 남기고 LoginScene을 연다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
         {
-            CurrencyType type = (CurrencyType)i;
-            _balances[i] = _repository != null ? _repository.Load(type) : new Currency(type, 0);
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
         }
-    }
 
-    public Currency Get(CurrencyType type)
-    {
-        // 해당 종류의 잔액을 돌려준다.
-        return _balances[(int)type];
+        // 로그인한 이메일로 PlayerPrefs 저장소를 만든다
+        _repository = new PlayerPrefsCurrencyRepository(email);
+
+        // 저장된 잔액을 재화마다 불러온다
+        for (int i = 0; i < (int)CurrencyType.Count; i++)
+        {
+            _balances[i] = _repository.Load((CurrencyType)i);
+        }
     }
 
     public void Add(Currency amount)
     {
-        // 0이면 아무것도 하지 않는다.
+        // 0이면 바뀔 것이 없다 (음수는 Currency가 만들 때 막는다)
         if (amount.IsZero)
         {
             return;
         }
 
-        // 해당 종류의 잔액을 더한다.
+        // 같은 종류의 잔액에 더한다
         int index = (int)amount.Type;
         _balances[index] += amount;
 
-        // 바뀐 종류의 잔액만 저장한다. 저장소가 없으면 건너뛴다.
-        _repository?.Save(_balances[index]);
+        // 바뀐 잔액을 저장한다
+        _repository.Save(_balances[index]);
 
-        // 바뀐 뒤의 잔액을 구독자에게 알린다.
-        OnCurrencyChanged?.Invoke(_balances[index]);
+        // 바뀌었음을 알린다
+        OnCurrencyChanged?.Invoke();
     }
 
-    public bool TrySpend(Currency amount)
+    public bool TrySpend(Currency cost)
     {
-        // 0이면 뺄 것이 없으므로 실패로 돌려준다.
-        if (amount.IsZero)
+        // 잔액이 모자라면 쓰지 않는다
+        int index = (int)cost.Type;
+        if (_balances[index] < cost)
         {
             return false;
         }
 
-        // 잔액이 모자라면 빼지 않고 실패로 돌려준다.
-        int index = (int)amount.Type;
-        if (_balances[index] < amount)
-        {
-            return false;
-        }
+        // 같은 종류의 잔액에서 뺀다
+        _balances[index] -= cost;
 
-        // 해당 종류의 잔액을 뺀다.
-        _balances[index] -= amount;
+        // 바뀐 잔액을 저장한다
+        _repository.Save(_balances[index]);
 
-        // 바뀐 종류의 잔액만 저장한다. 저장소가 없으면 건너뛴다.
-        _repository?.Save(_balances[index]);
-
-        // 바뀐 뒤의 잔액을 구독자에게 알린다.
-        OnCurrencyChanged?.Invoke(_balances[index]);
-
+        // 바뀌었음을 알린다
+        OnCurrencyChanged?.Invoke();
         return true;
     }
 }

@@ -2,113 +2,59 @@ using System;
 using System.Globalization;
 using UnityEngine;
 
-// 계정 이메일별로 출석 상태를 PlayerPrefs에 읽고 쓰는 일반 클래스.
+// 출석 상태를 PlayerPrefs에 저장하고 불러오는 저장소. 키 앞에 이메일을 붙여 계정마다 따로 저장한다
 public class PlayerPrefsAttendanceRepository : IAttendanceRepository
 {
-    private const string KeyPrefix = "Attendance_";
+    private const string ClaimedCountKeySuffix = "_Attendance_ClaimedCount";
+    private const string LastClaimDateKeySuffix = "_Attendance_LastClaimDate";
     private const string DateFormat = "yyyy-MM-dd";
-    private const string ClaimedCountName = "ClaimedCount";
-    private const string LastClaimDateName = "LastClaimDate";
 
-    // 모든 키 앞에 붙여 계정마다 저장 자리를 나누는 이메일.
+    // 키 앞에 붙일 로그인한 계정의 이메일
     private readonly string _email;
 
     public PlayerPrefsAttendanceRepository(string email)
     {
-        // 이메일이 없으면 계정을 나눌 수 없다.
+        // 이메일이 없으면 어느 계정의 것인지 알 수 없으므로 만들 수 없다
         if (string.IsNullOrEmpty(email))
         {
             throw new ArgumentException("이메일이 비어 있습니다.", nameof(email));
         }
 
-        // 키에 붙일 이메일을 기억한다.
         _email = email;
-    }
-
-    public Attendance Load()
-    {
-        // 이 계정의 두 키를 만든다.
-        string countKey = GetKey(ClaimedCountName);
-        string dateKey = GetKey(LastClaimDateName);
-
-        // 두 키가 모두 없으면 첫 실행이라 처음 상태다.
-        if (!PlayerPrefs.HasKey(countKey) && !PlayerPrefs.HasKey(dateKey))
-        {
-            return new Attendance();
-        }
-
-        // 저장된 두 값을 읽는다. 없으면 빈 문자열이다.
-        string savedCount = PlayerPrefs.GetString(countKey, string.Empty);
-        string savedDate = PlayerPrefs.GetString(dateKey, string.Empty);
-
-        // 정상이면 저장된 출석을 그대로 돌려준다.
-        if (TryParse(savedCount, savedDate, out Attendance attendance))
-        {
-            return attendance;
-        }
-
-        // 깨졌으면 한 번 알리고 처음 상태를 돌려준다. 저장값은 다음 수령 때 덮어쓴다.
-        Debug.LogWarning("출석 저장값이 깨져 처음 상태로 되돌립니다.");
-        return new Attendance();
     }
 
     public void Save(IReadOnlyAttendance attendance)
     {
-        // 저장할 출석이 없으면 알린다.
-        if (attendance == null)
-        {
-            throw new ArgumentNullException(nameof(attendance), "저장할 출석이 없습니다.");
-        }
+        // 받은 칸 수를 저장한다
+        PlayerPrefs.SetInt(_email + ClaimedCountKeySuffix, attendance.ClaimedCount);
 
-        // 두 값을 문화권과 상관없는 문자열로 바꾼다. 날짜가 없으면 빈 문자열이다.
-        string count = attendance.ClaimedCount.ToString(CultureInfo.InvariantCulture);
-        string date = attendance.LastClaimDate?.ToString(DateFormat, CultureInfo.InvariantCulture) ?? string.Empty;
+        // 마지막으로 받은 날짜는 yyyy-MM-dd로 저장한다 (없으면 빈 문자열)
+        string date = attendance.LastClaimDate.HasValue
+            ? attendance.LastClaimDate.Value.ToString(DateFormat, CultureInfo.InvariantCulture)
+            : string.Empty;
+        PlayerPrefs.SetString(_email + LastClaimDateKeySuffix, date);
 
-        // 두 값을 함께 쓰고 바로 저장한다.
-        PlayerPrefs.SetString(GetKey(ClaimedCountName), count);
-        PlayerPrefs.SetString(GetKey(LastClaimDateName), date);
+        // 디스크에 바로 기록한다
         PlayerPrefs.Save();
     }
 
-    // 저장된 두 문자열이 정상이면 true와 출석을 준다. 깨짐 기준을 정하는 유일한 곳이다.
-    private static bool TryParse(string savedCount, string savedDate, out Attendance attendance)
+    public int LoadClaimedCount()
     {
-        attendance = null;
-
-        // 칸 수는 0부터 한 바퀴의 칸 수까지의 정수여야 한다.
-        if (!int.TryParse(savedCount, NumberStyles.Integer, CultureInfo.InvariantCulture, out int claimedCount)
-            || claimedCount < 0
-            || claimedCount > Attendance.DayCount)
-        {
-            return false;
-        }
-
-        // 날짜가 비어 있지 않으면 정해진 형식으로 읽혀야 한다.
-        DateTime? lastClaimDate = null;
-        if (savedDate.Length > 0)
-        {
-            if (!DateTime.TryParseExact(savedDate, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
-            {
-                return false;
-            }
-
-            lastClaimDate = parsedDate;
-        }
-
-        // 0칸이면 날짜가 없고, 1칸 이상이면 날짜가 있어야 한다.
-        if ((claimedCount == 0) == lastClaimDate.HasValue)
-        {
-            return false;
-        }
-
-        // 모든 규칙을 지킨 값으로 출석을 만든다.
-        attendance = new Attendance(claimedCount, lastClaimDate);
-        return true;
+        // 저장된 받은 칸 수를 읽는다 (없으면 0). 범위 보정은 호출하는 쪽이 한다
+        return PlayerPrefs.GetInt(_email + ClaimedCountKeySuffix, 0);
     }
 
-    // 계정마다 다른 PlayerPrefs 키({이메일}_Attendance_{이름})를 만드는 유일한 곳.
-    private string GetKey(string name)
+    public DateTime? LoadLastClaimDate()
     {
-        return _email + "_" + KeyPrefix + name;
+        // 저장된 날짜 문자열을 읽는다
+        string text = PlayerPrefs.GetString(_email + LastClaimDateKeySuffix, string.Empty);
+
+        // 같은 형식으로만 해석하고, 해석할 수 없으면 기록 없음(null)으로 돌려준다
+        if (DateTime.TryParseExact(text, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date))
+        {
+            return date;
+        }
+
+        return null;
     }
 }

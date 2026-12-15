@@ -2,36 +2,49 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
 
-// 서버의 사칙연산 API에 두 수를 쿼리 매개변수로 보내는 연습 스크립트
-public class CalcRequestPractice : MonoBehaviour
+// 목표: 웹(HTTP)서버가 제공해주는 텍스트를 받아온다.
+public class CalculateTest : MonoBehaviour
 {
-    [SerializeField] private string _baseUrl = "http://127.0.0.1:8000";
-    [SerializeField] private string _operation = "add";
-    [SerializeField] private int _number1 = 1;
-    [SerializeField] private int _number2 = 2;
+    // 0. url: 특정 데이터가 있는 "주소"
+    [SerializeField] private string _url = "http://127.0.0.1:8000/calculate";
+    [SerializeField] private string _operation = "add"; // add, sub, mul, div
+    [SerializeField] private int _number1 = 30;
+    [SerializeField] private int _number2 = 50;
 
     private void Start()
     {
-        StartCoroutine(GetResult());
+        StartCoroutine(GetText());
     }
 
-    private IEnumerator GetResult()
+    private IEnumerator GetText()
     {
-        // 경로 뒤에 ?이름=값&이름=값으로 두 수를 붙인다
-        string url = $"{_baseUrl}/{_operation}?number1={_number1}&number2={_number2}";
+        // HTTP(하이퍼 문자열 전송 약속) 웹 서버는
+        // 요청(Request)를 보내면
+        // 응답(Response)를 주는 약속을 가지고있다,
 
-        // 주소로 GET 요청을 만들고, 응답이 올 때까지 기다린다
-        using UnityWebRequest request = UnityWebRequest.Get(url);
+        // 매개변수 파라미터
+        string finalUrl = $"{_url}/{_operation}?number1={_number1}&number2={_number2}";
+
+        // 1.  주소로 보낼 요청 객체를 만든다.
+        UnityWebRequest request = UnityWebRequest.Get(finalUrl);
+
+        // 2. 요청을 보낸다. 응답을 비동기로 기다린다. 
         yield return request.SendWebRequest();
 
-        // 실패했으면 상태 코드와 서버가 보낸 본문을 남기고 끝낸다
+        // 3. 요청이 실패한다면 이유를 확인하다.
         if (request.result != UnityWebRequest.Result.Success)
         {
-            Debug.LogError($"계산하지 못했습니다: {request.responseCode}, {request.downloadHandler.text}");
+            Debug.LogError($"텍스트를 받지 못했습니다: {request.result}, {request.error}");
             yield break;
         }
 
-        // 받은 JSON 글자를 그대로 찍는다
-        Debug.Log($"{url} → {request.downloadHandler.text}");
+        // HTTP 요청에 대한 응답 코드 확인
+        // 성공: 200번대
+        // 나의 실패: 400번대
+        // 너의 실패: 500번대
+        Debug.Log(request.responseCode);
+
+        // 응답의 데이터를 확인한다.
+        Debug.Log(request.downloadHandler.text);
     }
 }

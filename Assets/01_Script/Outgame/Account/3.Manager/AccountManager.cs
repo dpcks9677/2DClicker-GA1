@@ -1,6 +1,4 @@
-using UnityEngine;
-
-// 인증 서비스로 가입과 로그인을 맡기고, 로그인한 계정의 이메일을 들고 있는 싱글톤 클래스.
+﻿// 인증 서비스로 가입과 로그인을 맡기고, 로그인한 계정의 이메일을 들고 있는 싱글톤 클래스.
 public class AccountManager : SingletonBehaviour<AccountManager>
 {
     // 가입과 로그인을 맡는 인증 서비스.
@@ -11,19 +9,22 @@ public class AccountManager : SingletonBehaviour<AccountManager>
 
     public bool IsSignedIn => Email != null;
 
-    protected override void OnAwake()
+    protected override void Awake()
     {
-        // 씬이 바뀌어도 파괴되지 않게 한다.
+        // 싱글톤 등록을 먼저 마친다.
+        base.Awake();
+
+        // 씬을 넘어가도 로그인한 이메일이 남도록 파괴하지 않는다.
         DontDestroyOnLoad(gameObject);
 
         // 인증 서비스를 만든다.
         _authService = new LocalAuthService();
     }
 
-    public AuthResult SignIn(Account account)
+    public AuthResult LogIn(Account account)
     {
         // 인증 서비스에 로그인을 맡긴다.
-        AuthResult result = _authService.SignIn(account);
+        AuthResult result = _authService.LogIn(account);
 
         // 성공하면 그 계정의 이메일을 들고 있는다.
         if (result.IsSuccess)
@@ -35,10 +36,10 @@ public class AccountManager : SingletonBehaviour<AccountManager>
         return result;
     }
 
-    public AuthResult SignUp(Account account)
+    public AuthResult Register(Account account)
     {
         // 인증 서비스에 가입을 맡긴다.
-        AuthResult result = _authService.SignUp(account);
+        AuthResult result = _authService.Register(account);
 
         // 성공하면 그 계정의 이메일을 들고 있는다.
         if (result.IsSuccess)
@@ -50,10 +51,10 @@ public class AccountManager : SingletonBehaviour<AccountManager>
         return result;
     }
 
-    public void SignOut()
+    public void LogOut()
     {
         // 인증 서비스에 로그아웃을 맡긴다.
-        _authService.SignOut();
+        _authService.LogOut();
 
         // 들고 있던 이메일을 비운다.
         Email = null;

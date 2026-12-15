@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-// 이메일이 「이름@도메인.끝」 꼴인지 보는 명세. 앞뒤 공백과 대소문자는 따지지 않는다.
+// 이메일이 「이름@도메인.끝」 꼴인지 답하는 명세.
 public sealed class EmailSpecification : ISpecification<string>
 {
     // 「이름@도메인.끝」 꼴: 공백과 @가 없는 이름, 점으로 이어진 도메인.
@@ -10,14 +10,13 @@ public sealed class EmailSpecification : ISpecification<string>
 
     public bool IsSatisfiedBy(string candidate)
     {
-        // 비어 있으면 틀린 값이다.
-        if (string.IsNullOrEmpty(candidate))
+        // 비어 있으면 규칙을 지키지 못한 것이다.
+        if (candidate == null)
         {
             return false;
         }
 
-        // 앞뒤 공백을 지우고 소문자로 맞춘 뒤 꼴을 본다.
-        string normalizedEmail = candidate.Trim().ToLowerInvariant();
-        return EmailPattern.IsMatch(normalizedEmail);
+        // Account가 앞뒤 공백을 지우고 저장하므로 같은 기준으로 꼴을 확인한다.
+        return EmailPattern.IsMatch(candidate.Trim());
     }
 }

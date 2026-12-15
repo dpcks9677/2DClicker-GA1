@@ -1,122 +1,114 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 다섯 종류의 업그레이드를 만들어 들고, 레벨 올리기를 맡는 싱글톤 클래스.
+// 업그레이드 다섯 종류를 만들고 종류별로 돌려주며, 레벨 올리기를 맡는 매니저
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
     private const string LoginSceneName = "LoginScene";
 
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
-    private Upgrade[] _upgrades;
+    private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
+
+    // 레벨을 저장하고 불러오는 저장소 (어디에 저장하는지는 몰라도 된다)
     private IUpgradeRepository _repository;
 
-    // 레벨이 오를 때마다 오른 뒤의 업그레이드를 담아 호출되는 이벤트.
+    // 업그레이드 레벨이 오르면 알린다 (매니저는 누가 듣는지 모른다)
     public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
 
-    // 클릭 파워: (1 + 귤 간식) × (1 + 온천 힐링 / 100) × (1 + 황금 카피바라 / 100). 읽을 때마다 계산한다.
-    public double ClickPower =>
-        (1 + Get(UpgradeType.ClickFlat).Effect)
-        * (1 + (Get(UpgradeType.ClickPercent).Effect / 100))
-        * (1 + (Get(UpgradeType.AllPercent).Effect / 100));
-
-    // 자동 파워: (1 + 오리 친구) × (1 + 카피바라 모자 / 100) × (1 + 황금 카피바라 / 100). 읽을 때마다 계산한다.
-    public double AutoPower =>
-        (1 + Get(UpgradeType.AutoFlat).Effect)
-        * (1 + (Get(UpgradeType.AutoPercent).Effect / 100))
-        * (1 + (Get(UpgradeType.AllPercent).Effect / 100));
-
-    protected override void OnAwake()
+    protected override void Awake()
     {
-        // 로그인한 계정이 없으면(GameScene을 바로 플레이) 경고를 남기고 LoginScene을 연다.
-        AccountManager account = AccountManager.Instance;
-        if (account == null || !account.IsSignedIn)
-        {
-            Debug.LogWarning("로그인한 계정이 없어 LoginScene을 엽니다.");
-            SceneManager.LoadScene(LoginSceneName);
+        base.Awake();
 
-            // 씬이 바뀌기 전까지 다른 컴포넌트가 읽을 수 있게 레벨 0으로 만든다.
-            _upgrades = CreateUpgrades(_specTable, null);
+        // 중복 인스턴스로 파괴될 객체라면 더 진행하지 않는다
+        if (Instance != this)
+        {
             return;
         }
 
-        // 로그인한 계정의 이메일로 레벨 저장소를 만든다.
-        _repository = new PlayerPrefsUpgradeRepository(account.Email);
+        // 테이블이 비어 있으면 만들 수 없다
+        if (_specTable == null)
+        {
+            throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았습니다.");
+        }
 
-        // 표의 줄마다 저장된 레벨의 업그레이드를 만든다.
-        _upgrades = CreateUpgrades(_specTable, _repository);
+        // 로그인한 이메일이 없으면(로그인 없이 GameScene을 바로 연 경우) 경고를 남기고 LoginScene을 연다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 로그인한 이메일로 PlayerPrefs 저장소를 만든다
+        _repository = new PlayerPrefsUpgradeRepository(email);
+
+        // 테이블의 줄마다 저장된 레벨로 Upgrade를 만들고, 겹친 종류를 모은다
+        List<UpgradeType> duplicated = new List<UpgradeType>();
+        foreach (UpgradeSpec spec in _specTable.Specs)
+        {
+            // 저장된 레벨이 기획 범위를 벗어나면 0~최대 레벨로 맞춘다
+            int level = Mathf.Clamp(_repository.LoadLevel(spec.Type), 0, spec.MaxLevel);
+            Upgrade upgrade = new Upgrade(spec, level);
+            if (!_upgrades.TryAdd(upgrade.Type, upgrade))
+            {
+                duplicated.Add(upgrade.Type);
+            }
+        }
+
+        // 빠진 종류를 모은다
+        List<UpgradeType> missing = new List<UpgradeType>();
+        foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
+        {
+            if (!_upgrades.ContainsKey(type))
+            {
+                missing.Add(type);
+            }
+        }
+
+        // 다섯 종류가 한 번씩 있지 않으면 무엇이 빠졌거나 겹쳤는지 적어 알린다
+        if (missing.Count > 0 || duplicated.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"UpgradeSpecTable에는 업그레이드 종류가 한 번씩 있어야 합니다. 빠진 종류: [{string.Join(", ", missing)}], 겹친 종류: [{string.Join(", ", duplicated)}]");
+        }
     }
+
+    // 클릭 파워 = (1 + 귤 간식) × (1 + 온천 힐링 / 100) × (1 + 황금 카피바라 / 100). 저장하지 않고 읽을 때마다 계산한다
+    public double ClickPower =>
+        (1 + _upgrades[UpgradeType.ClickFlat].Effect)
+        * (1 + _upgrades[UpgradeType.ClickPercent].Effect / 100)
+        * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
+
+    // 자동 파워 = (1 + 오리 친구) × (1 + 카피바라 모자 / 100) × (1 + 황금 카피바라 / 100). 저장하지 않고 읽을 때마다 계산한다
+    public double AutoPower =>
+        (1 + _upgrades[UpgradeType.AutoFlat].Effect)
+        * (1 + _upgrades[UpgradeType.AutoPercent].Effect / 100)
+        * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
 
     public IReadOnlyUpgrade Get(UpgradeType type)
     {
-        // 해당 종류의 업그레이드를 읽기 전용으로 돌려준다.
-        return _upgrades[(int)type];
+        // 종류로 Upgrade를 돌려준다
+        return _upgrades[type];
     }
 
     public bool TryLevelUp(UpgradeType type)
     {
-        // 해당 종류의 레벨을 올린다. 최대 레벨이면 알리지 않고 끝낸다.
-        Upgrade upgrade = _upgrades[(int)type];
+        // 최대 레벨이면 올리지 않는다
+        Upgrade upgrade = _upgrades[type];
         if (!upgrade.TryLevelUp())
         {
             return false;
         }
 
-        // 오른 레벨을 저장한다. 저장소가 없으면 건너뛴다.
-        _repository?.SaveLevel(upgrade.Type, upgrade.Level);
+        // 바뀐 레벨을 저장한다
+        _repository.Save(upgrade);
 
-        // 오른 뒤의 업그레이드를 구독자에게 알린다.
+        // 레벨이 올랐음을 알린다
         OnUpgradeChanged?.Invoke(upgrade);
         return true;
-    }
-
-    private static Upgrade[] CreateUpgrades(UpgradeSpecTableSO table, IUpgradeRepository repository)
-    {
-        // 표가 없으면 만들 수 없다.
-        if (table == null)
-        {
-            throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았습니다.");
-        }
-
-        // 표의 줄마다 업그레이드를 종류 칸에 넣으며 겹친 종류를 모은다.
-        Upgrade[] upgrades = new Upgrade[Enum.GetValues(typeof(UpgradeType)).Length];
-        List<string> duplicated = new List<string>();
-        for (int i = 0; i < table.Specs.Count; i++)
-        {
-            // 저장된 레벨은 0부터 최대 레벨까지로 맞춰 쓴다.
-            UpgradeSpec spec = table.Specs[i];
-            int savedLevel = repository != null ? repository.LoadLevel(spec.Type) : 0;
-            int level = Math.Clamp(savedLevel, 0, Math.Max(0, spec.MaxLevel));
-            Upgrade upgrade = new Upgrade(spec, level);
-            int index = (int)upgrade.Type;
-            if (upgrades[index] != null)
-            {
-                duplicated.Add(upgrade.Type.ToString());
-                continue;
-            }
-
-            upgrades[index] = upgrade;
-        }
-
-        // 비어 있는 칸의 종류를 빠진 종류로 모은다.
-        List<string> missing = new List<string>();
-        for (int i = 0; i < upgrades.Length; i++)
-        {
-            if (upgrades[i] == null)
-            {
-                missing.Add(((UpgradeType)i).ToString());
-            }
-        }
-
-        // 빠졌거나 겹친 종류가 있으면 무엇인지 적어 예외를 던진다.
-        if (missing.Count > 0 || duplicated.Count > 0)
-        {
-            throw new InvalidOperationException(
-                $"업그레이드 표에는 다섯 종류가 한 번씩 있어야 합니다. 빠진 종류: [{string.Join(", ", missing)}], 겹친 종류: [{string.Join(", ", duplicated)}]");
-        }
-
-        return upgrades;
     }
 }

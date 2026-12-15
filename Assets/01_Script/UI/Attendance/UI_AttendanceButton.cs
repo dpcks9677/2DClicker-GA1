@@ -1,44 +1,36 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD의 출석 버튼으로 출석 창을 열고, 받을 수 있을 때 RedDot을 켜는 UI 클래스.
+// HUD의 AttendanceButton에 붙어, 누르면 출석 창을 열고 게임에 들어올 때 받을 보상이 있으면 자동으로 여는 클래스
 public class UI_AttendanceButton : MonoBehaviour
 {
     [SerializeField] private Button _button;
     [SerializeField] private UI_AttendancePopup _popup;
-    [SerializeField] private GameObject _redDot;
 
+    // 버튼 클릭을 연결하고, 받을 수 있으면 출석 창을 한 번 자동으로 연다
     private void Start()
     {
-        // 버튼을 누르면 창을 연다.
-        _button.onClick.AddListener(_popup.Open);
+        // 누르면 출석 창을 열도록 연결한다
+        _button.onClick.AddListener(OnButtonClicked);
 
-        // 출석 변경 이벤트를 구독하고 현재 값으로 한 번 그린다.
-        AttendanceManager.Instance.OnAttendanceChanged += OnAttendanceChanged;
-        Refresh();
-    }
-
-    private void OnDestroy()
-    {
-        // 인스턴스가 이미 사라졌으면 해제할 것이 없다.
-        if (AttendanceManager.Instance == null)
+        // 매니저나 출석이 아직 준비되지 않았으면(로그인 없이 진입) 자동 열기를 건너뛴다
+        AttendanceManager manager = AttendanceManager.Instance;
+        if (manager == null || manager.Get() == null)
         {
             return;
         }
 
-        // 출석 변경 이벤트 구독을 해제한다.
-        AttendanceManager.Instance.OnAttendanceChanged -= OnAttendanceChanged;
+        // 오늘 받을 수 있으면(판정은 매니저가 한다) 출석 창을 한 번 연다
+        if (manager.CanClaim)
+        {
+            _popup.Open();
+        }
     }
 
-    private void OnAttendanceChanged(IReadOnlyAttendance attendance)
+    // 출석 창을 연다
+    private void OnButtonClicked()
     {
-        // 출석 상태가 바뀌면 현재 값으로 다시 그린다.
-        Refresh();
-    }
-
-    private void Refresh()
-    {
-        // 받을 수 있을 때만 RedDot을 켠다.
-        _redDot.SetActive(AttendanceManager.Instance.CanClaim);
+        // 꺼져 있는 출석 창을 켠다
+        _popup.Open();
     }
 }
