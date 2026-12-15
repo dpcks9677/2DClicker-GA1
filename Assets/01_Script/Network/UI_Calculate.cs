@@ -46,6 +46,13 @@ public class UI_Calculate : MonoBehaviour
 
         // 결과를 네트워크로 받아온 뒤 화면 글자에 넣는다
         string result = await GetCalculate(number1, number2, type);
+        // 실패 안내(JSON이 아닌 글자)가 섞여 오므로 JSON일 때만 숫자를 꺼낸다
+        if (result.StartsWith("{"))
+        {
+            // JSON 글자를 CalculateResult 객체로 바꿔 숫자만 화면에 넣는다
+            result = JsonUtility.FromJson<CalculateResult>(result).result.ToString();
+        }
+
         _resultText.text = result;
     }
 
