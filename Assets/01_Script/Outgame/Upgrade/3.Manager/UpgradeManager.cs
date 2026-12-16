@@ -43,8 +43,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
-        // 로그인한 이메일로 PlayerPrefs 저장소를 만든다
-        _repository = new PlayerPrefsUpgradeRepository(email);
+        // 로그인할 때 받아 둔 서버 저장소를 쓴다
+        _repository = PlayerDataManager.Instance.UpgradeRepository;
 
         // 테이블의 줄마다 저장된 레벨로 Upgrade를 만들고, 겹친 종류를 모은다
         List<UpgradeType> duplicated = new List<UpgradeType>();
