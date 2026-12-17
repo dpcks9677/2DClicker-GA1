@@ -34,11 +34,10 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
             return;
         }
 
-        // 로그인한 이메일이 없으면(로그인 없이 GameScene을 바로 연 경우) 경고를 남기고 LoginScene을 연다
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
-        if (string.IsNullOrEmpty(email))
+        // 로그인하지 않았으면(GameScene을 바로 연 경우) 경고를 남기고 LoginScene을 연다
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
-            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            Debug.LogWarning("로그인이 필요해 LoginScene을 엽니다.");
             SceneManager.LoadScene(LoginSceneName);
             return;
         }

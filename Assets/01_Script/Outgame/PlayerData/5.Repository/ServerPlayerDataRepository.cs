@@ -7,12 +7,20 @@ using UnityEngine;
 // 재화와 업그레이드를 서버의 /player에 저장하고 불러오는 저장소
 public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
+    private readonly string _accessToken;
+
     private PlayerData _data = new PlayerData();
+
+    public ServerPlayerDataRepository(string accessToken)
+    {
+        // 요청마다 함께 보낼 토큰을 들고 있는다.
+        _accessToken = accessToken;
+    }
 
     public async UniTask LoadAsync()
     {
         // 서버에 저장한 진행 데이터를 읽는다.
-        ServerResponse response = await ServerApi.GetAsync("/player");
+        ServerResponse response = await ServerApi.GetAsync("/player", _accessToken);
 
         // 불러오기에 실패하면 게임을 시작하지 않는다. (빈 데이터로 시작하면 다음 저장 때 서버 데이터를 덮어쓴다)
         if (!response.IsSuccess)
@@ -27,7 +35,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
     {
         // 진행 데이터 전체를 JSON으로 바꿔 서버에 보낸다.
         string json = JsonConvert.SerializeObject(_data);
-        ServerResponse response = await ServerApi.PostAsync("/player", json);
+        ServerResponse response = await ServerApi.PostAsync("/player", json, _accessToken);
         if (!response.IsSuccess)
         {
             Debug.LogWarning($"진행 데이터를 저장하지 못했습니다. ({response.StatusCode})");
