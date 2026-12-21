@@ -28,12 +28,6 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
-        // 테이블이 비어 있으면 만들 수 없다
-        if (_specTable == null)
-        {
-            throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았습니다.");
-        }
-
         // 로그인한 이메일이 없으면(로그인 없이 GameScene을 바로 연 경우) 경고를 남기고 LoginScene을 연다
         string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
         if (string.IsNullOrEmpty(email))
@@ -46,9 +40,16 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 통합 저장소를 쓴다.
         _repository = PlayerDataManager.Instance.UpgradeRepository;
 
+        // 서버에서 받은 기획표를 쓰고, 못 받았으면 SO를 쓴다
+        IReadOnlyList<UpgradeSpec> specs = PlayerDataManager.Instance.UpgradeSpecs ?? (_specTable != null ? _specTable.Specs : null);
+        if (specs == null)
+        {
+            throw new InvalidOperationException("서버에서 업그레이드 기획표를 받지 못했고 UpgradeSpecTableSO도 연결되지 않았습니다.");
+        }
+
         // 테이블의 줄마다 저장된 레벨로 Upgrade를 만들고, 겹친 종류를 모은다
         List<UpgradeType> duplicated = new List<UpgradeType>();
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        foreach (UpgradeSpec spec in specs)
         {
             // 저장된 레벨이 기획 범위를 벗어나면 0~최대 레벨로 맞춘다
             int level = Mathf.Clamp(_repository.LoadLevel(spec.Type), 0, spec.MaxLevel);
