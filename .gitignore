@@ -150,3 +150,6 @@ crashlytics-build.properties
 !Tools/Lint/Lint.csproj
 Tools/Lint/bin/
 Tools/Lint/obj/
+
+# Supabase 주소와 공개 키 (커밋하지 않는다)
+.env
