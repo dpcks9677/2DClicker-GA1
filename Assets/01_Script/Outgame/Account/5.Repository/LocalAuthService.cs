@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Security.Cryptography;
 using System.Text;
-using Cysharp.Threading.Tasks;
 using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 // 가입한 계정을 PlayerPrefs에 저장해 가입·로그인·로그아웃을 처리하는 인증 서비스
 public class LocalAuthService : IAuthService

@@ -31,6 +31,9 @@ public class PlayerPrefsUpgradeRepository : IUpgradeRepository
 
     public int LoadLevel(UpgradeType type)
     {
+        Debug.Log("업그레이드 데이터 로드중....");
+
+
         // 저장된 레벨을 읽는다 (없으면 0). 범위 보정은 호출하는 쪽이 한다
         return PlayerPrefs.GetInt(GetKey(type), 0);
     }

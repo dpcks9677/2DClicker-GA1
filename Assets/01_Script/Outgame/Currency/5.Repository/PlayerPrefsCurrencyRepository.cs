@@ -35,6 +35,8 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
 
     public Currency Load(CurrencyType type)
     {
+        Debug.Log("재화 데이터 로드중....");
+
         // 저장된 문자열을 읽는다 (없으면 빈 문자열)
         string value = PlayerPrefs.GetString(GetKey(type), string.Empty);
 

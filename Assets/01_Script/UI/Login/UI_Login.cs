@@ -21,9 +21,6 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private TMP_InputField _passwordInputField;
     [SerializeField] private TextMeshProUGUI _messageText;
     [SerializeField] private Button _loginButton;
-    [SerializeField] private CanvasGroup _loginCanvasGroup;
-    [SerializeField] private GameObject _restartPopup;
-    [SerializeField] private Button _restartButton;
 
     // 가입과 로그인을 한 번에 처리하는 유스케이스
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
@@ -40,7 +37,6 @@ public class UI_Login : MonoBehaviour
         // 처음에는 안내 글을 비워 두고, 로딩 화면은 꺼 두고, 입력 전이므로 로그인 버튼은 비활성화한다.
         _messageText.text = string.Empty;
         _loadingPanel.SetActive(false);
-        _restartPopup.SetActive(false);
         _loginButton.interactable = false;
 
         // 두 칸의 글자가 바뀔 때마다 OnInputChanged를 부른다.
@@ -49,14 +45,12 @@ public class UI_Login : MonoBehaviour
 
         // 로그인 버튼을 누르면 OnLoginButtonClicked를 부른다.
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
-        _restartButton.onClick.AddListener(OnRestartButtonClicked);
     }
 
     private void OnDestroy()
     {
         // 버튼과 입력 칸 구독을 해제한다.
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
-        _restartButton.onClick.RemoveListener(OnRestartButtonClicked);
         _emailInputField.onValueChanged.RemoveListener(OnInputChanged);
         _passwordInputField.onValueChanged.RemoveListener(OnInputChanged);
     }
@@ -103,24 +97,12 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
-        // 답을 기다리는 동안 버튼을 다시 누르거나 입력 칸이 버튼을 다시 켜지 않게 한다.
-        _isLoading = true;
-        _loginCanvasGroup.interactable = false;
-
-        // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 하고, 답을 기다린다.
+        // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 한다.
         AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
 
-        // 기다리는 사이 Play를 멈추거나 씬이 바뀌어 화면이 사라졌으면 더 하지 않는다.
-        if (this == null)
-        {
-            return;
-        }
-
-        // 실패하면 버튼을 다시 켜고 이유를 안내 글에 보여 준 뒤 끝낸다.
+        // 실패하면 이유를 안내 글에 보여 주고 끝낸다.
         if (!result.IsSuccess)
         {
-            _isLoading = false;
-            _loginCanvasGroup.interactable = true;
             _messageText.text = GetFailMessage(result.FailReason);
             return;
         }
@@ -128,40 +110,20 @@ public class UI_Login : MonoBehaviour
         // 성공하면 안내 글과 Console에 로그인한 이메일을 남긴다.
         string message = $"로그인 성공! {AccountManager.Instance.Email}";
         _messageText.text = message;
-        Debug.Log(message);
 
-        // 게임 씬이 열리기 전에 서버에서 진행 데이터를 한 번에 받아 온다.
         try
         {
             await PlayerDataManager.Instance.LoadAsync();
+            // 로딩 화면을 보이며 게임 씬을 불러온다.
+            StartCoroutine(LoadGameSceneRoutine());
         }
-        catch (Exception exception)
+        catch (Exception e)
         {
-            // 재시도까지 모두 실패하면 잠금을 풀지 않고 재시작 안내 팝업을 띄운다.
-            Debug.LogWarning(exception.Message);
-            if (this != null)
-            {
-                _messageText.text = string.Empty;
-                _restartPopup.SetActive(true);
-            }
 
-            return;
+            // Todo. 여러 문제로 데이터 불러오기에 실패한다면?? 
+            // 1. 3번 정도 재시도를 한다.
+            // 2. 그래도 실패하면 안내 팝업과 함께 게임 재시작을 유도한다.
         }
-
-        // 기다리는 사이 화면이 사라졌으면 더 하지 않는다.
-        if (this == null)
-        {
-            return;
-        }
-
-        // 로딩 화면을 보이며 게임 씬을 불러온다.
-        StartCoroutine(LoadGameSceneRoutine());
-    }
-
-    private void OnRestartButtonClicked()
-    {
-        // 지금 씬(LoginScene)을 처음부터 다시 연다.
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private IEnumerator LoadGameSceneRoutine()
